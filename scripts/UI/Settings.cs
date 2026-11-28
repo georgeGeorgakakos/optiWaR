@@ -11,6 +11,10 @@ public static class Settings
     public static bool Fullscreen;
     public static bool VSync = true;
     public static bool EdgeScroll = true;
+    /// <summary>Keep the mouse inside the game window during a battle, so edge scrolling always works.</summary>
+    public static bool ConfineMouse = true;
+    /// <summary>Middle-button drag: false = the camera moves the way you drag (Generals style), true = grab and pull the map.</summary>
+    public static bool GrabDrag;
     public static bool ShowFps;
     public static float PanSpeed = 1f; // multiplier, 0.5 – 2
     /// <summary>0 Low, 1 Medium, 2 High, 3 Ultra.</summary>
@@ -45,6 +49,8 @@ public static class Settings
             VSync = (bool)cfg.GetValue("video", "vsync", VSync);
             EdgeScroll = (bool)cfg.GetValue("controls", "edge_scroll", EdgeScroll);
             PanSpeed = (float)cfg.GetValue("controls", "pan_speed", PanSpeed);
+            ConfineMouse = (bool)cfg.GetValue("controls", "confine_mouse", ConfineMouse);
+            GrabDrag = (bool)cfg.GetValue("controls", "grab_drag", GrabDrag);
             ShowFps = (bool)cfg.GetValue("interface", "show_fps", ShowFps);
             Quality = Mathf.Clamp((int)cfg.GetValue("video", "quality", Quality), 0, 3);
             GameSpeed = (float)cfg.GetValue("gameplay", "game_speed", GameSpeed);
@@ -78,6 +84,8 @@ public static class Settings
         cfg.SetValue("video", "vsync", VSync);
         cfg.SetValue("controls", "edge_scroll", EdgeScroll);
         cfg.SetValue("controls", "pan_speed", PanSpeed);
+        cfg.SetValue("controls", "confine_mouse", ConfineMouse);
+        cfg.SetValue("controls", "grab_drag", GrabDrag);
         cfg.SetValue("interface", "show_fps", ShowFps);
         cfg.SetValue("video", "quality", Quality);
         cfg.SetValue("gameplay", "game_speed", GameSpeed);

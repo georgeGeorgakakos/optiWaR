@@ -128,9 +128,25 @@ public sealed partial class World
 
     private void Fire(Entity shooter, Entity target, WeaponDef w)
     {
+        _events.Add(new SimEvent(SimEventType.Shot, shooter.Team, shooter.Id, target.Id, shooter.Pos, target.Pos, w.Visual));
         Damage(shooter, target, w, w.Damage);
         shooter.Cooldown = ReloadTime(shooter, w);
-        _events.Add(new SimEvent(SimEventType.Shot, shooter.Team, shooter.Id, target.Id, shooter.Pos, target.Pos, w.Visual));
+        if (w.Splash > 0f)
+        {
+            _hash.Query(target.Pos, w.Splash + _maxRadius, _scratch);
+            foreach (var o in new List<Entity>(_scratch))
+            {
+                if (o == shooter || o == target || !o.Alive || o.Domain == Domain.Air) continue;
+                float d = o.IsBuilding ? EdgeDistanceTo(target.Pos, o) : MathF.Max(0f, Vec2.Distance(target.Pos, o.Pos) - o.Def.Radius);
+                if (d <= w.Splash) Damage(shooter, o, w, w.Damage * (1f - 0.5f * d / w.Splash));
+            }
+        }
+        if (w.Suicide && shooter.Alive)
+        {
+            shooter.Hp = 0;
+            Player(shooter.Team).UnitsLost++;
+            _events.Add(new SimEvent(SimEventType.Death, shooter.Team, shooter.Id, shooter.Id, shooter.Pos, shooter.Pos, shooter.Def.Id));
+        }
     }
 
     /// <summary>Force fire on the ground: the shot lands on the point and hurts whatever stands there.</summary>
@@ -205,6 +221,8 @@ public sealed partial class World
         {
             killer.EnemyUnitsDestroyed++;
             victim.UnitsLost++;
+            // Guerrillas strip the wreck: a share of its cost comes back as oil.
+            if (killer.Faction.Salvage > 0f) killer.Oil += target.Def.Cost * killer.Faction.Salvage * killer.IncomeMultiplier;
         }
         _events.Add(new SimEvent(SimEventType.Death, target.Team, target.Id, shooter.Id, target.Pos, target.Pos, target.Def.Id));
         GainExperience(shooter, target);
@@ -279,7 +297,7 @@ public sealed partial class World
             ForgetGarrison(e);
             if (e.IsBuilding)
             {
-                LandGrid.Occupy(e.CellX, e.CellY, e.Def.FootW, e.Def.FootH, -1);
+                OccupyLand(e.CellX, e.CellY, e.Def.FootW, e.Def.FootH, -1);
                 if (e.WellIndex >= 0) Terrain.Wells[e.WellIndex].DerrickId = 0;
             }
             _byId.Remove(e.Id);

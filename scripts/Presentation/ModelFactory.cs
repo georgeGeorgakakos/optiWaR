@@ -64,6 +64,14 @@ public static class ModelFactory
             Skin = Materials.Lit(new Color(0.78f, 0.62f, 0.5f), 0.9f),
             TeamGlow = Materials.Emissive(Materials.Muted(team), 1.0f),
         };
+        if (style == "scrappy")
+        {
+            // Sable Front: sun-bleached sand paint, rust and scrap metal, mismatched panels.
+            p.Body = Materials.Weathered(new Color(0.63f, 0.53f, 0.37f), 0.85f, 0.1f, 0.9f);
+            p.Body2 = Materials.Weathered(new Color(0.46f, 0.27f, 0.16f), 0.85f, 0.25f, 0.9f);
+            p.Glass = Materials.Glass(new Color(0.2f, 0.18f, 0.14f));
+            p.Glow = Materials.Emissive(new Color(1f, 0.45f, 0.15f), 1.1f);
+        }
         Palettes[key] = p;
         return p;
     }
@@ -81,6 +89,7 @@ public static class ModelFactory
         switch (def.Model)
         {
             case "tank_light": Tank(m, p, false); break;
+            case "technical": Technical(m, p, def.Weapon == "BuggyRockets"); break;
             case "tank_heavy": Tank(m, p, true); break;
             case "aa_vehicle": AntiAir(m, p); break;
             case "harvester": Harvester(m, p); break;
@@ -185,6 +194,47 @@ public static class ModelFactory
         }
         m.MuzzleHeight = hullTop + 0.17f;
         m.BarHeight = 2.0f;
+    }
+
+    /// <summary>A pickup truck with a gun on the back: machine gun, or a rocket rack for the buggy.</summary>
+    private static void Technical(Model m, Palette p, bool rockets)
+    {
+        var r = m.Root;
+        foreach (float x in new[] { -0.62f, 0.62f })
+        foreach (float side in new[] { -1f, 1f })
+            Cyl(r, 0.22f, 0.22f, 0.16f, p.Dark, new Vector3(x, 0.22f, side * 0.5f), new Vector3(90, 0, 0), 12);
+        Box(r, new Vector3(2.0f, 0.22f, 0.92f), p.Body, new Vector3(0, 0.45f, 0));              // chassis
+        Box(r, new Vector3(0.55f, 0.18f, 0.9f), p.Body, new Vector3(0.78f, 0.62f, 0));           // bonnet
+        Box(r, new Vector3(0.6f, 0.42f, 0.88f), p.Body2, new Vector3(0.2f, 0.77f, 0));           // cab
+        Box(r, new Vector3(0.04f, 0.28f, 0.8f), p.Glass, new Vector3(0.51f, 0.82f, 0));          // windscreen
+        foreach (float side in new[] { -1f, 1f })
+            Box(r, new Vector3(0.95f, 0.18f, 0.04f), p.Body2, new Vector3(-0.55f, 0.65f, side * 0.45f)); // bed sides
+        Box(r, new Vector3(0.04f, 0.18f, 0.9f), p.Body2, new Vector3(-1.02f, 0.65f, 0));
+        Box(r, new Vector3(0.35f, 0.04f, 0.6f), p.Team, new Vector3(0.2f, 0.99f, 0));             // team-colour roof panel
+        Cyl(r, 0.03f, 0.03f, 0.5f, p.Metal, new Vector3(-0.1f, 1.15f, -0.38f), null, 4);          // whip aerial
+
+        var t = Pivot(r, new Vector3(-0.55f, 0.62f, 0));
+        m.Turret = t;
+        if (rockets)
+        {
+            Box(t, new Vector3(0.2f, 0.3f, 0.2f), p.Dark, new Vector3(0, 0.15f, 0));
+            var rack = Pivot(t, new Vector3(0, 0.35f, 0));
+            rack.RotationDegrees = new Vector3(0, 0, 18);
+            Box(rack, new Vector3(0.9f, 0.32f, 0.62f), p.Body2, Vector3.Zero);
+            for (int i = 0; i < 3; i++)
+            for (int j = 0; j < 2; j++)
+                Cyl(rack, 0.07f, 0.07f, 0.04f, p.Dark, new Vector3(0.46f, -0.08f + j * 0.16f, -0.2f + i * 0.2f), new Vector3(0, 0, -90), 8);
+            m.MuzzleHeight = 1.05f;
+        }
+        else
+        {
+            Cyl(t, 0.05f, 0.05f, 0.45f, p.Metal, new Vector3(0, 0.22f, 0), null, 6);                 // post
+            Box(t, new Vector3(0.36f, 0.14f, 0.12f), p.Dark, new Vector3(0.05f, 0.5f, 0));          // receiver
+            Cyl(t, 0.025f, 0.03f, 0.7f, p.Metal, new Vector3(0.55f, 0.5f, 0), new Vector3(0, 0, -90), 6); // barrel
+            Box(t, new Vector3(0.04f, 0.3f, 0.4f), p.Body2, new Vector3(0.18f, 0.55f, 0));          // gun shield
+            m.MuzzleHeight = 1.1f;
+        }
+        m.BarHeight = 1.7f;
     }
 
     private static void AntiAir(Model m, Palette p)

@@ -5,9 +5,9 @@
 # optiWaR
 
 **A real-time strategy game in the spirit of C&C Generals, created by George Georgakakos with Godot 4.7 and C#.**
-Two factions, one coastline, and a war for oil, fought in a deterministic simulation where every tank can become a hero.
+Three factions, six battlefields and a war for oil, fought in a deterministic simulation where every tank can become a hero.
 
-[![Version](https://img.shields.io/badge/version-0.6.0-f5c457?style=for-the-badge&labelColor=101712)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.7.1-f5c457?style=for-the-badge&labelColor=101712)](CHANGELOG.md)
 [![Godot](https://img.shields.io/badge/Godot-4.7.2%20.NET-478cbf?style=for-the-badge&logo=godotengine&logoColor=white&labelColor=101712)](https://godotengine.org)
 [![C#](https://img.shields.io/badge/C%23%2012-.NET%208-512bd4?style=for-the-badge&logo=dotnet&logoColor=white&labelColor=101712)](https://dotnet.microsoft.com)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-0a7cc1?style=for-the-badge&labelColor=101712)](#-getting-started)
@@ -102,6 +102,20 @@ Each factory builds three units at once and rolls each out the moment it's ready
 
 </td>
 </tr>
+<tr>
+<td valign="top">
+
+### 🏴 Three factions
+**Helios** (high-tech air power), **Ferrum** (heavy armour) and the new **Sable Front**: guerrillas with technicals, rocket buggies, crop-duster bombers and bomb boats, paid in oil salvaged from every enemy they destroy.
+
+</td>
+<td valign="top">
+
+### 🌊 Rivers that matter
+Infantry wade across fords on the stepping stones; tanks and trucks have to find a bridge. Frigates and bomb boats sail any channel; destroyers, battleships and freighters need the deep (darker) water.
+
+</td>
+</tr>
 </table>
 
 <div align="center">
@@ -169,7 +183,7 @@ Everything on the field moves, all of it driven by code (no animation files):
 <summary><b>Everything else in the box</b></summary>
 
 - **Campaign:** 5 missions with objectives (earn oil, survive, destroy the HQ, wipe out the enemy) that unlock in order.
-- **Skirmish:** 6 maps, either faction, aggressive or defensive AI, 4 difficulty levels, starting oil.
+- **Skirmish:** 6 maps, any of 3 factions, aggressive or defensive AI, 4 difficulty levels, starting oil.
 - **Save and load:** 3 slots plus an autosave every two minutes. A save is the game settings plus your orders; loading replays them through the deterministic simulation.
 - **Generals-style orders:** waypoints, attack-move, guard and escort, force fire on units or ground, scatter, and four stances.
 - **Encyclopedia:** every unit and building turning in 3D with live stats.
@@ -278,7 +292,7 @@ The voices were generated with the open [Kokoro](https://github.com/thewh1teagle
 
 ## 🪖 Order of battle
 
-Two factions, each with 9 structures: Helios fields 12 units, Ferrum 11. Click a faction to open its roster, or explore them in the **[interactive field manual](https://georgegeorgakakos.github.io/optiWaR/)**: unit dossiers, a damage calculator with hit angles and ranks, veterancy, tech trees and the armour matrix.
+Three factions, each with 9 structures: Helios fields 12 units, Ferrum 11, the Sable Front 11. Click a faction to open its roster, or explore them in the **[interactive field manual](https://georgegeorgakakos.github.io/optiWaR/)**: unit dossiers, a damage calculator with hit angles and ranks, veterancy, tech trees and the armour matrix.
 
 <details>
 <summary><b>Helios Directorate</b> — Fast, precise, high-tech. Strong air power and long-range missiles.</summary>
@@ -340,6 +354,39 @@ Two factions, each with 9 structures: Helios fields 12 units, Ferrum 11. Click a
 | <img src="docs/media/units/ferrum_airfield.png" width="44"> | **Airstrip** | 1,600 | 1,500 | -30 | builds aircraft; needs Heavy Works |
 | <img src="docs/media/units/ferrum_shipyard.png" width="44"> | **Dockyard** | 1,500 | 1,700 | -25 | builds ship; needs Heavy Works |
 | <img src="docs/media/units/ferrum_turret.png" width="44"> | **Bastion Gun** | 850 | 1,300 | -15 | needs Barracks; cannon defence, range 11.0 |
+
+</details>
+
+<details>
+<summary><b>Sable Front</b> — Guerrillas: cheap, fast and everywhere. Salvage the enemy's wrecks to pay for the war.</summary>
+
+Guerrilla traits: **salvage** (every enemy unit they destroy pays 20% of its cost back in oil), cheap and quick to build, the fastest vehicles in the war, and **bomb boats** that ram a ship and go down with it.
+
+| | Unit | Type | Cost | HP | Armor | Weapon | DPS | Range | Speed |
+|---|---|---|--:|--:|---|---|--:|--:|--:|
+| <img src="docs/media/units/sable_militia.png" width="44"> | **Militia** | Infantry | 100 | 60 | Infantry | Bullet → Ground/Sea | 15.6 | 6.0 | 2.8 |
+| <img src="docs/media/units/sable_rpg.png" width="44"> | **RPG Trooper** | Infantry | 220 | 70 | Infantry | Rocket → Ground/Sea | 18.8 | 7.0 | 2.6 |
+| <img src="docs/media/units/sable_hauler.png" width="44"> | **Scrap Hauler** | Vehicle | 1,000 | 550 | Heavy | — | — | — | 4.6 |
+| <img src="docs/media/units/sable_technical.png" width="44"> | **Technical** | Vehicle | 400 | 200 | Light | Bullet → Ground/Sea | 36.0 | 7.0 | 7.6 |
+| <img src="docs/media/units/sable_scorpion.png" width="44"> | **Scorpion Tank** | Vehicle | 700 | 380 | Heavy | Cannon → Ground/Sea | 21.2 | 8.0 | 5 |
+| <img src="docs/media/units/sable_quad.png" width="44"> | **Quad Cannon** | Vehicle | 550 | 230 | Light | Flak → Air/Ground | 43.3 | 9.0 | 5.4 |
+| <img src="docs/media/units/sable_rocketbuggy.png" width="44"> | **Rocket Buggy** | Vehicle | 750 | 160 | Light | Rocket → Ground | 12.0 | 14.0 | 7 |
+| <img src="docs/media/units/sable_mig.png" width="44"> | **Old MiG** | Aircraft | 1,000 | 160 | Aircraft | Bullet → Air/Ground/Sea | 37.1 | 8.0 | 12.5 |
+| <img src="docs/media/units/sable_duster.png" width="44"> | **Crop Duster** | Aircraft | 1,500 | 260 | Aircraft | Bomb → Ground/Sea | 32.9 | 3.5 | 9 |
+| <img src="docs/media/units/sable_bombboat.png" width="44"> | **Bomb Boat** | Ship | 450 | 150 | Ship | Bomb → Sea/Ground · suicide | 520.0 | 1.4 | 9.5 |
+| <img src="docs/media/units/sable_freighter.png" width="44"> | **Armed Freighter** | Ship | 1,800 | 900 | Ship | Rocket → Ground/Sea | 21.9 | 15.0 | 4 |
+
+| | Structure | Cost | HP | Power | Unlocks / role |
+|---|---|--:|--:|--:|---|
+| <img src="docs/media/units/sable_hq.png" width="44"> | **Command Bunker** | 0 | 2,800 | +30 | builds structure |
+| <img src="docs/media/units/sable_power.png" width="44"> | **Diesel Generator** | 350 | 700 | +70 |  |
+| <img src="docs/media/units/sable_refinery.png" width="44"> | **Scrap Refinery** | 1,500 | 1,300 | -15 | needs Diesel Generator; haulers unload here |
+| <img src="docs/media/units/sable_derrick.png" width="44"> | **Oil Rig** | 500 | 450 | -5 | pumps 8 oil/s |
+| <img src="docs/media/units/sable_barracks.png" width="44"> | **Militia Camp** | 400 | 900 | -10 | builds infantry; needs Diesel Generator |
+| <img src="docs/media/units/sable_factory.png" width="44"> | **Arms Workshop** | 1,400 | 1,600 | -20 | builds vehicle; needs Scrap Refinery |
+| <img src="docs/media/units/sable_airfield.png" width="44"> | **Dirt Airstrip** | 1,400 | 1,200 | -20 | builds aircraft; needs Arms Workshop |
+| <img src="docs/media/units/sable_shipyard.png" width="44"> | **Smuggler Dock** | 1,200 | 1,400 | -15 | builds ship; needs Arms Workshop |
+| <img src="docs/media/units/sable_turret.png" width="44"> | **Rocket Nest** | 700 | 1,000 | -10 | needs Militia Camp; rocket defence, range 9.5 |
 
 </details>
 
@@ -470,7 +517,7 @@ docs/                        this README's media and the field manual website (G
 ## 🧪 Tests
 
 ```bash
-dotnet run --project tests/SimTests -c Release                     # 19 test groups incl. 2 full AI wars, map access, veterancy, replays and garrisons
+dotnet run --project tests/SimTests -c Release                     # 23 test groups incl. 4 full AI wars, map access, crossings, veterancy, replays and garrisons
 godot --headless --path . res://scenes/Main.tscn -- --autotest     # a full AI-vs-AI war inside Godot
 ```
 
@@ -497,7 +544,7 @@ godot --headless --path . res://scenes/Main.tscn -- --autotest     # a full AI-v
 1. Install the Godot 4.7.2 .NET export templates once (Editor → Manage Export Templates).
 2. Run `./build-release.ps1` (add `-Godot "C:\path\to\Godot_v4.7.2-stable_mono_win64.exe"` if Godot isn't on PATH).
 3. For Linux, run `./build-release.ps1 -Platform Linux` (from Windows, or with `pwsh` on Linux).
-4. Upload `build/optiWaR-v0.6.0-windows.zip` and `build/optiWaR-v0.6.0-linux.zip` to a GitHub Release.
+4. Upload `build/optiWaR-v0.7.1-windows.zip` and `build/optiWaR-v0.7.1-linux.zip` to a GitHub Release.
 
 The field manual is a single page in `docs/`. Turn it on in **Settings → Pages → Deploy from a branch → `/docs`**. After changing `rules.json`, run `./update-field-manual.ps1` to refresh it.
 

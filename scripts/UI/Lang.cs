@@ -89,6 +89,8 @@ public static class Lang
         ["Language"] = "Γλώσσα",
         ["Your name"] = "Το όνομά σου",
         ["Scroll at screen edges"] = "Κύλιση στις άκρες",
+        ["Keep the mouse inside the window"] = "Το ποντίκι μένει μέσα στο παράθυρο",
+        ["Middle-drag pulls the map (instead of moving the camera)"] = "Σύρσιμο με μεσαίο πλήκτρο: τραβάει τον χάρτη (αντί να κινεί την κάμερα)",
         ["Camera speed"] = "Ταχύτητα κάμερας",
         ["Show FPS counter"] = "Ένδειξη FPS",
         ["Low"] = "Χαμηλή",

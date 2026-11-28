@@ -32,6 +32,10 @@ public sealed class WeaponDef
     public List<string> Targets { get; set; } = new() { "Ground" };
     /// <summary>Presentation hint: bullet, shell, rocket, missile, flak, bomb.</summary>
     public string Visual { get; set; } = "shell";
+    /// <summary>The weapon is the unit itself (bomb boats): it hits once and is destroyed.</summary>
+    public bool Suicide { get; set; }
+    /// <summary>Blast radius around the target that also takes damage (falls off to half at the edge).</summary>
+    public float Splash { get; set; }
 
     public float AimTolerance => AimToleranceDeg * SimMath.Deg2Rad;
     public TargetMask Mask { get; private set; }
@@ -108,6 +112,15 @@ public sealed class EntityDef
     public WeaponDef WeaponDef { get; internal set; }
     public bool IsBuilding => Kind == "Building";
     public Domain DomainKind { get; private set; }
+    /// <summary>Ships: needs deep water (wide rivers and lakes), not just any navigable channel.</summary>
+    public bool DeepDraft { get; set; }
+    /// <summary>Which navigation grid the unit moves on.</summary>
+    public NavClass Nav => DomainKind switch
+    {
+        Rts.Sim.Domain.Air => NavClass.Air,
+        Rts.Sim.Domain.Sea => DeepDraft ? NavClass.DeepSea : NavClass.Sea,
+        _ => Category == "Infantry" ? NavClass.Foot : NavClass.Vehicle,
+    };
     public int FootW => Footprint[0];
     public int FootH => Footprint[1];
     public float TurnRate => TurnRateDeg * SimMath.Deg2Rad;
@@ -139,8 +152,10 @@ public sealed class FactionDef
     public string Id { get; set; }
     public string Name { get; set; }
     public string Tagline { get; set; }
-    /// <summary>Visual style: sleek | rugged.</summary>
+    /// <summary>Visual style: sleek | rugged | scrappy.</summary>
     public string Style { get; set; }
+    /// <summary>Share of an enemy unit's cost paid out as oil to whoever destroys it (Sable Front: 0.25).</summary>
+    public float Salvage { get; set; }
     public Dictionary<string, string> Roles { get; set; } = new();
     public List<StartUnit> StartUnits { get; set; } = new();
 
@@ -500,3 +515,8 @@ public sealed class UnitScaleDef
         }
     }
 }
+
+/// <summary>
+/// Movement classes: infantry can wade across fords that stop vehicles; big ships need deep water.
+/// </summary>
+public enum NavClass { Foot, Vehicle, Sea, DeepSea, Air }

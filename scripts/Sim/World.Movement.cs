@@ -50,7 +50,7 @@ public sealed partial class World
                     var t = Get(u.TargetId);
                     if (t != null && EdgeDistance(u, t) > u.Def.WeaponDef.Range * 0.92f)
                     {
-                        var grid = GridFor(u.Domain);
+                        var grid = GridFor(u);
                         var (cx, cy) = grid.NearestFree(grid.CellOf(t.Pos).x, grid.CellOf(t.Pos).y);
                         if (u.Field != null && (u.Field.TargetX != cx || u.Field.TargetY != cy)) u.Field = null;
                         desired = SteerTo(u, t.Pos, Vec2.Distance(u.Pos, t.Pos));
@@ -114,7 +114,7 @@ public sealed partial class World
     /// </summary>
     private Vec2 SteerTo(Entity u, Vec2 target, float dist)
     {
-        var grid = GridFor(u.Domain);
+        var grid = GridFor(u);
         float r = u.Def.Radius;
         if (dist < 1e-3f) return Vec2.Zero;
         if (dist < 14f && grid.HasLineOfSight(u.Pos, target, r)) return (target - u.Pos) / dist;
@@ -124,7 +124,7 @@ public sealed partial class World
             var (cx, cy) = u.Field != null
                 ? (u.Field.TargetX, u.Field.TargetY)
                 : grid.NearestFree(grid.CellOf(target).x, grid.CellOf(target).y);
-            u.Field = FieldsFor(u.Domain).Get(cx, cy);
+            u.Field = FieldsFor(u).Get(cx, cy);
         }
         var dir = u.Field.DirectionAt(u.Pos, r);
         return dir.LengthSq < 0.5f ? (target - u.Pos) / dist : dir;
@@ -133,7 +133,7 @@ public sealed partial class World
     /// <summary>Steer towards a moving goal, rebuilding the flow field when the goal changes cell.</summary>
     private Vec2 ChaseTo(Entity u, Vec2 goal)
     {
-        var grid = GridFor(u.Domain);
+        var grid = GridFor(u);
         var cell = grid.CellOf(goal);
         var (cx, cy) = grid.NearestFree(cell.x, cell.y);
         if (u.Field != null && (u.Field.TargetX != cx || u.Field.TargetY != cy)) u.Field = null;
@@ -343,7 +343,7 @@ public sealed partial class World
                 }
             }
             foreach (var u in _entities)
-                if (u.Alive && !u.IsBuilding && !u.InGarrison && u.Domain != Domain.Air) PushOutOfWalls(u, GridFor(u.Domain));
+                if (u.Alive && !u.IsBuilding && !u.InGarrison && u.Domain != Domain.Air) PushOutOfWalls(u, GridFor(u));
         }
     }
 

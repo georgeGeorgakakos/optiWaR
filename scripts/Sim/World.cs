@@ -25,6 +25,10 @@ public sealed partial class World
     public Terrain Terrain { get; }
     public NavGrid LandGrid { get; }
     public NavGrid SeaGrid { get; }
+    /// <summary>Infantry: like LandGrid but also across fords.</summary>
+    public NavGrid FootGrid { get; }
+    /// <summary>Destroyers and battleships: deep water only.</summary>
+    public NavGrid DeepGrid { get; }
     public int Tick { get; private set; }
 
     private readonly List<Entity> _entities = new();
@@ -35,6 +39,8 @@ public sealed partial class World
     private readonly SpatialHash _hash;
     private readonly FlowFieldCache _landFields;
     private readonly FlowFieldCache _seaFields;
+    private readonly FlowFieldCache _footFields;
+    private readonly FlowFieldCache _deepFields;
     private readonly List<Entity> _scratch = new();
     private int _nextId = 1;
     private int _nextGroup = 1;
@@ -50,10 +56,14 @@ public sealed partial class World
         Data = data;
         Map = map;
         Terrain = new Terrain(map);
-        LandGrid = new NavGrid(map.Width, map.Height, Domain.Land, Terrain.IsLandWalkable);
+        LandGrid = new NavGrid(map.Width, map.Height, Domain.Land, Terrain.IsVehicleWalkable);
+        FootGrid = new NavGrid(map.Width, map.Height, Domain.Land, Terrain.IsLandWalkable);
         SeaGrid = new NavGrid(map.Width, map.Height, Domain.Sea, Terrain.IsSeaNavigable);
+        DeepGrid = new NavGrid(map.Width, map.Height, Domain.Sea, Terrain.IsDeepNavigable);
         _landFields = new FlowFieldCache(LandGrid);
         _seaFields = new FlowFieldCache(SeaGrid);
+        _footFields = new FlowFieldCache(FootGrid);
+        _deepFields = new FlowFieldCache(DeepGrid);
         _hash = new SpatialHash(map.Width, map.Height);
         foreach (var (team, faction) in players)
             _players.Add(new PlayerState { Team = team, Faction = data.Faction(faction), Oil = data.StartingOil });
@@ -92,7 +102,17 @@ public sealed partial class World
     public Entity Get(int id) => _byId.TryGetValue(id, out var e) && e.Alive ? e : null;
 
     public NavGrid GridFor(Domain d) => d == Domain.Sea ? SeaGrid : LandGrid;
-    private FlowFieldCache FieldsFor(Domain d) => d == Domain.Sea ? _seaFields : _landFields;
+    public NavGrid GridFor(NavClass n) => n switch { NavClass.Sea => SeaGrid, NavClass.DeepSea => DeepGrid, NavClass.Foot => FootGrid, _ => LandGrid };
+    public NavGrid GridFor(Entity u) => GridFor(u.Def.Nav);
+    private FlowFieldCache FieldsFor(NavClass n) => n switch { NavClass.Sea => _seaFields, NavClass.DeepSea => _deepFields, NavClass.Foot => _footFields, _ => _landFields };
+    private FlowFieldCache FieldsFor(Entity u) => FieldsFor(u.Def.Nav);
+
+    /// <summary>Buildings block both land grids.</summary>
+    private void OccupyLand(int x, int y, int w, int h, int delta)
+    {
+        LandGrid.Occupy(x, y, w, h, delta);
+        FootGrid.Occupy(x, y, w, h, delta);
+    }
 
     public int CountUnits(int team) => _entities.Count(e => e.Alive && e.Team == team && !e.IsBuilding);
     public int CountBuildings(int team) => _entities.Count(e => e.Alive && e.Team == team && e.IsBuilding);
@@ -108,7 +128,7 @@ public sealed partial class World
 
     public Entity SpawnUnit(EntityDef def, int team, Vec2 pos, float heading = 0f)
     {
-        if (def.DomainKind != Domain.Air) pos = GridFor(def.DomainKind).NearestFreePoint(pos);
+        if (def.DomainKind != Domain.Air) pos = GridFor(def.Nav).NearestFreePoint(pos);
         var e = new Entity
         {
             Id = _nextId++,
@@ -144,7 +164,7 @@ public sealed partial class World
         };
         e.PrevPos = e.Pos;
         e.PrevHeading = e.TurretHeading = e.PrevTurretHeading = e.Heading;
-        LandGrid.Occupy(cx, cy, def.FootW, def.FootH, +1);
+        OccupyLand(cx, cy, def.FootW, def.FootH, +1);
         Add(e);
         return e;
     }
@@ -426,7 +446,7 @@ public sealed partial class World
         {
             Vec2 slot = target + (LastDest(u) - centre);
             slot = new Vec2(SimMath.Clamp(slot.X, 1f, Map.Width - 1f), SimMath.Clamp(slot.Y, 1f, Map.Height - 1f));
-            var grid = u.Domain == Domain.Air ? null : GridFor(u.Domain);
+            var grid = u.Domain == Domain.Air ? null : GridFor(u);
             if (grid != null) slot = grid.NearestFreePoint(slot);
             if (u.Waypoints.Count < 16) u.Waypoints.Add((slot, attackMove));
         }
@@ -457,15 +477,19 @@ public sealed partial class World
     {
         if (units.Count == 0) return;
         var domain = units[0].Domain;
+        // A mixed group plans its route for its least nimble member (tanks avoid fords, battleships keep to deep water).
+        var nav = units[0].Def.Nav;
+        foreach (var u in units)
+            if (u.Def.Nav is NavClass.Vehicle or NavClass.DeepSea) { nav = u.Def.Nav; break; }
         target = new Vec2(SimMath.Clamp(target.X, 1f, Map.Width - 1f), SimMath.Clamp(target.Y, 1f, Map.Height - 1f));
         FlowField field = null;
         NavGrid grid = null;
         if (domain != Domain.Air)
         {
-            grid = GridFor(domain);
+            grid = GridFor(nav);
             target = grid.NearestFreePoint(target);
             var (tx, ty) = grid.CellOf(target);
-            field = FieldsFor(domain).Get(tx, ty);
+            field = FieldsFor(nav).Get(tx, ty);
         }
 
         Vec2 centroid = Vec2.Zero;

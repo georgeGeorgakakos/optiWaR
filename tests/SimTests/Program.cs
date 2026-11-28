@@ -40,6 +40,10 @@ public static class Program
         Run("Orders and stances", OrdersAndStances);
         Run("AI vs AI: Helios vs Ferrum ends in victory", () => FullWar("helios", "ferrum"));
         Run("AI vs AI: Ferrum vs Helios ends in victory", () => FullWar("ferrum", "helios"));
+        Run("AI vs AI: Sable vs Helios ends in victory", () => FullWar("sable", "helios"));
+        Run("AI vs AI: Ferrum vs Sable ends in victory", () => FullWar("ferrum", "sable"));
+        Run("Sable Front: salvage and bomb boats", SableTraits);
+        Run("Crossings: infantry wade fords, tanks need bridges, big ships need deep water", Crossings);
         Run("Simulation is deterministic", Determinism);
         Run("Save and load replays the same battle", SaveAndLoad);
         Run("Maps: land routes, crossings and navigable water", MapAccess);
@@ -63,7 +67,7 @@ public static class Program
 
     private static void RulesComplete()
     {
-        Check(_data.Factions.Count == 2, "two factions");
+        Check(_data.Factions.Count == 3, "three factions");
         foreach (var f in _data.Factions)
         {
             Check(Roles.All(r => f.Role(r) != null), $"{f.Name}: all {Roles.Length} roles defined");
@@ -467,24 +471,31 @@ public static class Program
             var map = MapDef.FromJson(File.ReadAllText(file));
             if (map.Bases == null || map.Bases.Count < 2) continue;
             var t = new Terrain(map);
-            var land = Components(t, t.IsLandWalkable);
+            var land = Components(t, t.IsVehicleWalkable);
+            var foot = Components(t, t.IsLandWalkable);
             var sea = Components(t, t.IsSeaNavigable);
+            var deep = Components(t, t.IsDeepNavigable);
             int Land(BaseDef b) => land[t.Index((int)b.X, (int)b.Y)];
-            Check(Land(map.Bases[0]) >= 0 && Land(map.Bases[0]) == Land(map.Bases[1]), $"{map.Name}: a land route joins the bases");
+            Check(Land(map.Bases[0]) >= 0 && Land(map.Bases[0]) == Land(map.Bases[1]), $"{map.Name}: a route for vehicles joins the bases");
 
             // Navigable water near each base (shipyard range), and the two fleets can meet.
-            HashSet<int> NearWater(BaseDef b)
+            HashSet<int> NearWater(BaseDef b) => Near(b, sea);
+            HashSet<int> Near(BaseDef b, int[] comp)
             {
                 var set = new HashSet<int>();
                 for (int y = 0; y < t.Height; y++)
                 for (int x = 0; x < t.Width; x++)
-                    if (sea[t.Index(x, y)] >= 0 && MathF.Sqrt((x - b.X) * (x - b.X) + (y - b.Y) * (y - b.Y)) < 46f) set.Add(sea[t.Index(x, y)]);
+                    if (comp[t.Index(x, y)] >= 0 && MathF.Sqrt((x - b.X) * (x - b.X) + (y - b.Y) * (y - b.Y)) < 46f) set.Add(comp[t.Index(x, y)]);
                 return set;
             }
             var w0 = NearWater(map.Bases[0]);
             var w1 = NearWater(map.Bases[1]);
             if (map.Lakes.Count + map.Rivers.Count > 0)
+            {
                 Check(w0.Count > 0 && w0.Overlaps(w1), $"{map.Name}: both navies reach the same water");
+                var d0 = Near(map.Bases[0], deep);
+                Check(d0.Count > 0 && d0.Overlaps(Near(map.Bases[1], deep)), $"{map.Name}: destroyers and battleships have deep water both sides can reach");
+            }
 
             int bridges = 0, fords = 0, falls = 0, mountain = 0, bridgeSea = 0, fordSea = 0;
             for (int y = 0; y < t.Height; y++)
@@ -501,7 +512,16 @@ public static class Program
             Console.WriteLine($"    {map.Name}: {t.Theme}, {mountain} mountain cells, {bridges} bridge ({bridgeSea} navigable), {fords} ford, {falls} white-water cells, land areas {land.Where(c => c >= 0).Distinct().Count()}, water bodies {sea.Where(c => c >= 0).Distinct().Count()}");
             int planned = map.Bridges.Count(b => !b.IsFord);
             if (planned > 0) Check(bridges > 0 && bridgeSea > 0, $"{map.Name}: bridges are walkable and ships pass under them");
-            if (map.Bridges.Any(b => b.IsFord)) Check(fords > 0 && fordSea == 0, $"{map.Name}: fords are walkable and block ships");
+            if (map.Bridges.Any(b => b.IsFord))
+            {
+                bool feet = true, wheels = false;
+                for (int y = 0; y < t.Height; y++)
+                for (int x = 0; x < t.Width; x++)
+                    if (t.TypeAt(x, y) == CellType.Ford) { feet &= t.IsLandWalkable(x, y); wheels |= t.IsVehicleWalkable(x, y); }
+                Check(fords > 0 && fordSea == 0 && feet && !wheels, $"{map.Name}: infantry wade across fords; vehicles and ships can't");
+            }
+            int deepCells = Enumerable.Range(0, t.Width * t.Height).Count(i => deep[i] >= 0), seaCells = Enumerable.Range(0, t.Width * t.Height).Count(i => sea[i] >= 0);
+            Console.WriteLine($"    {map.Name}: {seaCells} navigable cells, {deepCells} deep enough for big ships");
             if (map.Waterfalls.Count > 0) Check(falls > 0, $"{map.Name}: white water under the waterfall");
             if (map.Mountains.Count > 0) Check(mountain > 0, $"{map.Name}: mountains have impassable rock");
 
@@ -532,6 +552,68 @@ public static class Program
             Check(w.Terrain.Wells.Count >= 10 && w.Terrain.Fields.Count >= 3, $"{map.Name}: oil on the map");
             Check(w.Players.All(p => p.BuildingsBuilt >= 8), $"{map.Name}: both AIs built a base");
         }
+    }
+
+    private static void SableTraits()
+    {
+        var w = NewWorld("sable", "helios", setup: false);
+        var me = w.Players.First(p => p.Team == 1);
+        float before = me.Oil;
+        var tech = w.SpawnUnit(_data.Entity("sable_technical"), 1, new Vec2(40, 30));
+        var foe = w.SpawnUnit(_data.Entity("helios_ranger"), 2, new Vec2(44, 30));
+        w.Issue(new StanceCommand(2, new[] { foe.Id }, Stance.HoldFire));
+        StepSeconds(w, 15);
+        Check(!foe.Alive && tech.Alive, "a technical kills a rifleman");
+        Check(MathF.Abs(me.Oil - before - foe.Def.Cost * me.Faction.Salvage) < 1f, $"salvage pays a share of the kill's cost ({me.Oil - before:0} oil for a {foe.Def.Cost} unit)");
+
+        // Bomb boat: rams a frigate and goes down with it.
+        var sea = new World(_data, _map, new[] { (1, "sable"), (2, "helios") });
+        var water = Enumerable.Range(0, _map.Width * _map.Height).Select(i => (x: i % _map.Width, y: i / _map.Width))
+            .First(c => c.x > 60 && sea.Terrain.IsDeepNavigable(c.x, c.y));
+        var at = new Vec2(water.x + 0.5f, water.y + 0.5f);
+        var boat = sea.SpawnUnit(_data.Entity("sable_bombboat"), 1, at);
+        var frigate = sea.SpawnUnit(_data.Entity("helios_corsair"), 2, at + new Vec2(6, 0));
+        sea.Issue(new AttackCommand(1, new[] { boat.Id }, frigate.Id));
+        float hp = frigate.Hp;
+        StepSeconds(sea, 20);
+        Check(!boat.Alive, "the bomb boat is destroyed by its own charge");
+        Check(!frigate.Alive || frigate.Hp < hp * 0.2f, $"the frigate is sunk or crippled ({MathF.Max(0, frigate.Hp):0}/{hp:0})");
+    }
+
+    private static void Crossings()
+    {
+        var map = MapDef.FromJson(File.ReadAllText(Path.Combine(FindProjectRoot(), "data", "maps", "twin_lakes.json")));
+        var w = new World(_data, map, new[] { (1, "helios"), (2, "ferrum") });
+        var ford = w.Terrain.Bridges.First(b => b.IsFord);
+        // Start west of the stream, aim straight across the ford to the east bank.
+        var from = new Vec2(ford.X1 - 2.5f, ford.Y1);
+        var to = new Vec2(ford.X2 + 3f, ford.Y2);
+        var soldier = w.SpawnUnit(_data.Entity("helios_ranger"), 1, from);
+        var tank = w.SpawnUnit(_data.Entity("helios_paladin"), 1, from + new Vec2(0, 2.5f));
+        w.Issue(new MoveCommand(1, new[] { soldier.Id }, to));
+        w.Issue(new MoveCommand(1, new[] { tank.Id }, to));
+        bool tankOnFord = false;
+        for (int i = 0; i < 40 * World.TicksPerSecond; i++)
+        {
+            w.Step();
+            if (w.Terrain.TypeAt((int)tank.Pos.X, (int)tank.Pos.Y) == CellType.Ford) tankOnFord = true;
+        }
+        Check(Vec2.Distance(soldier.Pos, to) < 2.5f, $"the rifleman wades straight across the ford ({Vec2.Distance(soldier.Pos, to):0.0} from the far bank)");
+        Check(!tankOnFord, "the tank never drives onto the ford (it detours to a bridge)");
+        Check(w.FootGrid.IsWalkable(new Vec2((ford.X1 + ford.X2) / 2, ford.Y1)) && !w.LandGrid.IsWalkable(new Vec2((ford.X1 + ford.X2) / 2, ford.Y1)),
+            "fords are on the infantry grid only");
+
+        // Deep water: big ships only where it's deep; frigates also in narrower channels.
+        int navigable = 0, deep = 0;
+        for (int y = 0; y < map.Height; y++)
+        for (int x = 0; x < map.Width; x++)
+        {
+            if (w.Terrain.IsSeaNavigable(x, y)) navigable++;
+            if (w.Terrain.IsDeepNavigable(x, y)) deep++;
+        }
+        Check(deep > 0 && deep < navigable, $"deep water is a subset of navigable water ({deep} of {navigable} cells)");
+        var battleship = w.SpawnUnit(_data.Entity("ferrum_leviathan"), 2, new Vec2(80, 74));
+        Check(w.Terrain.IsDeepNavigable((int)battleship.Pos.X, (int)battleship.Pos.Y), "a battleship is placed on deep water");
     }
 
     private static void Veterancy()

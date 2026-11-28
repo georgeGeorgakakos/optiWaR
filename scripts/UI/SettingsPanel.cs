@@ -62,6 +62,8 @@ public partial class SettingsPanel : PanelContainer
         // ---- Controls
         var controls = Page(tabs, Lang.T("CONTROLS"));
         controls.AddChild(Toggle(Lang.T("Scroll at screen edges"), Settings.EdgeScroll, v => Settings.EdgeScroll = v));
+        controls.AddChild(Toggle(Lang.T("Keep the mouse inside the window"), Settings.ConfineMouse, v => Settings.ConfineMouse = v));
+        controls.AddChild(Toggle(Lang.T("Middle-drag pulls the map (instead of moving the camera)"), Settings.GrabDrag, v => Settings.GrabDrag = v));
         controls.AddChild(Slider(Lang.T("Camera speed"), (Settings.PanSpeed - 0.5f) / 1.5f, v => Settings.PanSpeed = 0.5f + v * 1.5f, v => $"{0.5f + v * 1.5f:0.0}×"));
         var keys = new GridContainer { Columns = 2 };
         keys.AddThemeConstantOverride("h_separation", 26);

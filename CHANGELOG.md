@@ -1,5 +1,31 @@
 # Changelog
 
+## v0.7.1
+
+### Camera
+- Middle-button drag now moves the camera the way you move the mouse (mouse up scrolls north), as in Generals. The old "grab the map" behaviour is a setting: **Settings → Controls → Middle-drag pulls the map**.
+- During a battle the mouse stays inside the game window (**Keep the mouse inside the window**, on by default), so pushing it against any edge scrolls, also in windowed mode and on multi-monitor setups. It's released in menus and when you switch to another app.
+- Edge scrolling still works when the pointer slips just past the edge of the window.
+
+## v0.7.0
+
+### Third faction: the Sable Front
+- Guerrillas with 9 structures and 11 units: Militia, RPG Trooper, **Technical** (pickup with a machine gun, the fastest vehicle in the war), Scorpion Tank, Quad Cannon, **Rocket Buggy**, Scrap Hauler, Old MiG, **Crop Duster** bomber, **Bomb Boat** and Armed Freighter.
+- **Salvage:** every enemy unit they destroy pays 20% of its cost back as oil (`salvage` in `rules.json`).
+- **Bomb boats** ram a ship and blow up with it; weapons can now be `suicide` and have `splash` damage.
+- Their own look: sun-bleached sand paint, rust and scrap metal, and a new pickup-truck model.
+- Pick them in Skirmish for either side; the AI plays them too.
+
+### Crossing rivers
+- **Fords are for infantry only:** soldiers wade across on the stepping stones; tanks and trucks have to use a bridge.
+- **Ships by size:** frigates, patrol boats and bomb boats sail any navigable channel; destroyers, battleships and freighters (`deepDraft`) need deep water, the darker middle of lakes, wide rivers and the sea.
+- Mixed groups plan their route for their least nimble member.
+
+### Other
+- Dev options `--faction=ID` and `--enemy-faction=ID`.
+- Sim tests: two more AI wars (Sable vs Helios, Ferrum vs Sable), a Sable traits test and a crossings test; the map test checks that both sides' big ships have deep water.
+- Saves and replays from v0.6.0 or older are marked as older versions, since route planning changed.
+
 ## v0.6.0
 
 ### Three new maps

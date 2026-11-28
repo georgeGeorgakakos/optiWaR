@@ -356,7 +356,16 @@
       ],
       "visual": "shell",
       "aimToleranceDeg": 8
-    }
+    },
+    "TechnicalMG": { "range": 7.0, "damage": 9, "cooldown": 0.25, "damageType": "Bullet", "targets": ["Ground", "Sea"], "visual": "bullet", "aimToleranceDeg": 25 },
+    "ScorpionCannon": { "range": 8.0, "damage": 36, "cooldown": 1.7, "damageType": "Cannon", "targets": ["Ground", "Sea"], "visual": "shell", "aimToleranceDeg": 8 },
+    "QuadCannon": { "range": 9.0, "damage": 13, "cooldown": 0.3, "damageType": "Flak", "targets": ["Air", "Ground"], "visual": "flak", "aimToleranceDeg": 30 },
+    "BuggyRockets": { "range": 14.0, "damage": 48, "cooldown": 4.0, "damageType": "Rocket", "targets": ["Ground"], "visual": "rocket", "aimToleranceDeg": 15 },
+    "MigCannon": { "range": 8.0, "damage": 13, "cooldown": 0.35, "damageType": "Bullet", "targets": ["Air", "Ground", "Sea"], "visual": "bullet", "aimToleranceDeg": 20 },
+    "BarrelBombs": { "range": 3.5, "damage": 115, "cooldown": 3.5, "damageType": "Bomb", "targets": ["Ground", "Sea"], "visual": "bomb", "aimToleranceDeg": 80 },
+    "SuicideCharge": { "range": 1.4, "damage": 520, "cooldown": 1.0, "damageType": "Bomb", "targets": ["Sea", "Ground"], "visual": "bomb", "aimToleranceDeg": 60, "suicide": true, "splash": 2.2 },
+    "FreighterRockets": { "range": 15.0, "damage": 70, "cooldown": 3.2, "damageType": "Rocket", "targets": ["Ground", "Sea"], "visual": "rocket", "aimToleranceDeg": 10 },
+    "NestRockets": { "range": 9.5, "damage": 42, "cooldown": 1.8, "damageType": "Rocket", "targets": ["Ground", "Sea"], "visual": "rocket", "aimToleranceDeg": 10 }
   },
   "factions": [
     {
@@ -433,6 +442,45 @@
         {
           "role": "rifle",
           "count": 5
+        }
+      ]
+    },
+    {
+      "id": "sable",
+      "name": "Sable Front",
+      "tagline": "Guerrillas: cheap, fast and everywhere. Salvage the enemy's wrecks to pay for the war.",
+      "style": "scrappy",
+      "salvage": 0.2,
+      "roles": {
+        "hq": "sable_hq",
+        "power": "sable_power",
+        "refinery": "sable_refinery",
+        "derrick": "sable_derrick",
+        "barracks": "sable_barracks",
+        "factory": "sable_factory",
+        "airfield": "sable_airfield",
+        "shipyard": "sable_shipyard",
+        "turret": "sable_turret",
+        "rifle": "sable_militia",
+        "at_infantry": "sable_rpg",
+        "harvester": "sable_hauler",
+        "light_tank": "sable_technical",
+        "heavy_tank": "sable_scorpion",
+        "aa": "sable_quad",
+        "artillery": "sable_rocketbuggy",
+        "fighter": "sable_mig",
+        "bomber": "sable_duster",
+        "patrol": "sable_bombboat",
+        "destroyer": "sable_freighter"
+      },
+      "startUnits": [
+        {
+          "role": "light_tank",
+          "count": 3
+        },
+        {
+          "role": "rifle",
+          "count": 6
         }
       ]
     }
@@ -906,6 +954,7 @@
       "faction": "helios",
       "kind": "Unit",
       "domain": "Sea",
+      "deepDraft": true,
       "category": "Ship",
       "model": "boat_destroyer",
       "armor": "Ship",
@@ -1369,6 +1418,7 @@
       "faction": "ferrum",
       "kind": "Unit",
       "domain": "Sea",
+      "deepDraft": true,
       "category": "Ship",
       "model": "boat_destroyer",
       "armor": "Ship",
@@ -1385,6 +1435,428 @@
       "glbSink": 0.04,
       "realLength": 252,
       "realWidth": 28.5
+    },
+    {
+      "id": "sable_hq",
+      "name": "Command Bunker",
+      "faction": "sable",
+      "kind": "Building",
+      "category": "Structure",
+      "model": "hq",
+      "armor": "Structure",
+      "maxHp": 2800,
+      "cost": 0,
+      "buildTime": 0,
+      "footprint": [
+        4,
+        4
+      ],
+      "power": 30,
+      "buildRadius": 20,
+      "produces": [
+        "Structure"
+      ],
+      "description": "Headquarters, dug in. Builds all structures. Lose every building and army unit and you lose the war."
+    },
+    {
+      "id": "sable_power",
+      "name": "Diesel Generator",
+      "faction": "sable",
+      "kind": "Building",
+      "category": "Structure",
+      "model": "power",
+      "armor": "Structure",
+      "maxHp": 700,
+      "cost": 350,
+      "buildTime": 5,
+      "footprint": [
+        3,
+        3
+      ],
+      "power": 70,
+      "buildRadius": 10,
+      "description": "Cheap, noisy power: 70 electricity."
+    },
+    {
+      "id": "sable_refinery",
+      "name": "Scrap Refinery",
+      "faction": "sable",
+      "kind": "Building",
+      "category": "Structure",
+      "model": "refinery",
+      "armor": "Structure",
+      "maxHp": 1300,
+      "cost": 1500,
+      "buildTime": 11,
+      "footprint": [
+        4,
+        3
+      ],
+      "power": -15,
+      "buildRadius": 10,
+      "isRefinery": true,
+      "freeUnit": "sable_hauler",
+      "requires": [
+        "sable_power"
+      ],
+      "description": "Haulers unload crude here. Comes with one free Scrap Hauler."
+    },
+    {
+      "id": "sable_derrick",
+      "name": "Oil Rig",
+      "faction": "sable",
+      "kind": "Building",
+      "category": "Structure",
+      "model": "derrick",
+      "armor": "Structure",
+      "maxHp": 450,
+      "cost": 500,
+      "buildTime": 5,
+      "footprint": [
+        2,
+        2
+      ],
+      "power": -5,
+      "placement": "OilWell",
+      "oilPerSecond": 8,
+      "description": "Place on an oil well anywhere on the map. Pumps 8 oil per second."
+    },
+    {
+      "id": "sable_barracks",
+      "name": "Militia Camp",
+      "faction": "sable",
+      "kind": "Building",
+      "category": "Structure",
+      "model": "barracks",
+      "armor": "Structure",
+      "maxHp": 900,
+      "cost": 400,
+      "buildTime": 6,
+      "footprint": [
+        3,
+        3
+      ],
+      "power": -10,
+      "buildRadius": 10,
+      "produces": [
+        "Infantry"
+      ],
+      "requires": [
+        "sable_power"
+      ],
+      "description": "Trains militia and RPG troopers."
+    },
+    {
+      "id": "sable_factory",
+      "name": "Arms Workshop",
+      "faction": "sable",
+      "kind": "Building",
+      "category": "Structure",
+      "model": "factory",
+      "armor": "Structure",
+      "maxHp": 1600,
+      "cost": 1400,
+      "buildTime": 12,
+      "footprint": [
+        4,
+        4
+      ],
+      "power": -20,
+      "buildRadius": 10,
+      "produces": [
+        "Vehicle"
+      ],
+      "requires": [
+        "sable_refinery"
+      ],
+      "description": "Welds together technicals, tanks and rocket buggies."
+    },
+    {
+      "id": "sable_airfield",
+      "name": "Dirt Airstrip",
+      "faction": "sable",
+      "kind": "Building",
+      "category": "Structure",
+      "model": "airfield",
+      "armor": "Structure",
+      "maxHp": 1200,
+      "cost": 1400,
+      "buildTime": 12,
+      "footprint": [
+        5,
+        4
+      ],
+      "power": -20,
+      "buildRadius": 10,
+      "produces": [
+        "Aircraft"
+      ],
+      "requires": [
+        "sable_factory"
+      ],
+      "description": "Old jets and crop-duster bombers."
+    },
+    {
+      "id": "sable_shipyard",
+      "name": "Smuggler Dock",
+      "faction": "sable",
+      "kind": "Building",
+      "category": "Structure",
+      "model": "shipyard",
+      "armor": "Structure",
+      "maxHp": 1400,
+      "cost": 1200,
+      "buildTime": 12,
+      "footprint": [
+        4,
+        4
+      ],
+      "power": -15,
+      "buildRadius": 10,
+      "placement": "Coast",
+      "produces": [
+        "Ship"
+      ],
+      "requires": [
+        "sable_factory"
+      ],
+      "description": "Must be built on the coast. Builds bomb boats and armed freighters."
+    },
+    {
+      "id": "sable_turret",
+      "name": "Rocket Nest",
+      "faction": "sable",
+      "kind": "Building",
+      "category": "Structure",
+      "model": "turret",
+      "armor": "Structure",
+      "maxHp": 1000,
+      "cost": 700,
+      "buildTime": 8,
+      "footprint": [
+        2,
+        2
+      ],
+      "power": -10,
+      "buildRadius": 6,
+      "weapon": "NestRockets",
+      "turretTurnRateDeg": 150,
+      "requires": [
+        "sable_barracks"
+      ],
+      "description": "Dug-in rocket launcher. Hits ground units and ships."
+    },
+    {
+      "id": "sable_militia",
+      "name": "Militia",
+      "faction": "sable",
+      "kind": "Unit",
+      "domain": "Land",
+      "category": "Infantry",
+      "model": "infantry",
+      "armor": "Infantry",
+      "maxHp": 60,
+      "speed": 2.8,
+      "turnRateDeg": 720,
+      "radius": 0.35,
+      "cost": 100,
+      "buildTime": 3,
+      "weapon": "AssaultRifle",
+      "glb": "res://assets/models/units/*soldier_rts*",
+      "description": "Cheap rifle infantry, trained in moments."
+    },
+    {
+      "id": "sable_rpg",
+      "name": "RPG Trooper",
+      "faction": "sable",
+      "kind": "Unit",
+      "domain": "Land",
+      "category": "Infantry",
+      "model": "infantry_at",
+      "armor": "Infantry",
+      "maxHp": 70,
+      "speed": 2.6,
+      "turnRateDeg": 720,
+      "radius": 0.35,
+      "cost": 220,
+      "buildTime": 5,
+      "weapon": "RpgLauncher",
+      "glb": "res://assets/models/units/*soldier_rts*",
+      "description": "Anti-tank rocket infantry."
+    },
+    {
+      "id": "sable_hauler",
+      "name": "Scrap Hauler",
+      "faction": "sable",
+      "kind": "Unit",
+      "domain": "Land",
+      "category": "Vehicle",
+      "model": "harvester",
+      "armor": "Heavy",
+      "maxHp": 550,
+      "speed": 4.6,
+      "turnRateDeg": 140,
+      "radius": 0.95,
+      "cost": 1000,
+      "buildTime": 9,
+      "harvestCapacity": 500,
+      "requires": [
+        "sable_refinery"
+      ],
+      "description": "Collects crude oil from oil fields and brings it to a refinery."
+    },
+    {
+      "id": "sable_technical",
+      "name": "Technical",
+      "faction": "sable",
+      "kind": "Unit",
+      "domain": "Land",
+      "category": "Vehicle",
+      "model": "technical",
+      "armor": "Light",
+      "maxHp": 200,
+      "speed": 7.6,
+      "turnRateDeg": 240,
+      "radius": 0.7,
+      "cost": 400,
+      "buildTime": 5,
+      "weapon": "TechnicalMG",
+      "turretTurnRateDeg": 400,
+      "description": "Pickup truck with a heavy machine gun. The fastest thing on the field."
+    },
+    {
+      "id": "sable_scorpion",
+      "name": "Scorpion Tank",
+      "faction": "sable",
+      "kind": "Unit",
+      "domain": "Land",
+      "category": "Vehicle",
+      "model": "tank_light",
+      "armor": "Heavy",
+      "maxHp": 380,
+      "speed": 5.0,
+      "turnRateDeg": 160,
+      "radius": 0.85,
+      "cost": 700,
+      "buildTime": 8,
+      "weapon": "ScorpionCannon",
+      "turretTurnRateDeg": 200,
+      "description": "Old, cheap battle tank. Comes in numbers."
+    },
+    {
+      "id": "sable_quad",
+      "name": "Quad Cannon",
+      "faction": "sable",
+      "kind": "Unit",
+      "domain": "Land",
+      "category": "Vehicle",
+      "model": "aa_vehicle",
+      "armor": "Light",
+      "maxHp": 230,
+      "speed": 5.4,
+      "turnRateDeg": 180,
+      "radius": 0.8,
+      "cost": 550,
+      "buildTime": 7,
+      "weapon": "QuadCannon",
+      "turretTurnRateDeg": 360,
+      "description": "Four flak barrels on a truck. Shreds aircraft and infantry."
+    },
+    {
+      "id": "sable_rocketbuggy",
+      "name": "Rocket Buggy",
+      "faction": "sable",
+      "kind": "Unit",
+      "domain": "Land",
+      "category": "Vehicle",
+      "model": "technical",
+      "armor": "Light",
+      "maxHp": 160,
+      "speed": 7.0,
+      "turnRateDeg": 220,
+      "radius": 0.7,
+      "cost": 750,
+      "buildTime": 8,
+      "weapon": "BuggyRockets",
+      "turretTurnRateDeg": 200,
+      "description": "Fast buggy with a long-range rocket rack. Hit and run."
+    },
+    {
+      "id": "sable_mig",
+      "name": "Old MiG",
+      "faction": "sable",
+      "kind": "Unit",
+      "domain": "Air",
+      "category": "Aircraft",
+      "model": "jet_fighter",
+      "armor": "Aircraft",
+      "maxHp": 160,
+      "speed": 12.5,
+      "turnRateDeg": 100,
+      "radius": 0.9,
+      "cost": 1000,
+      "buildTime": 9,
+      "weapon": "MigCannon",
+      "altitude": 8.5,
+      "description": "A tired jet with a cannon. Cheap enough to lose."
+    },
+    {
+      "id": "sable_duster",
+      "name": "Crop Duster",
+      "faction": "sable",
+      "kind": "Unit",
+      "domain": "Air",
+      "category": "Aircraft",
+      "model": "jet_bomber",
+      "armor": "Aircraft",
+      "maxHp": 260,
+      "speed": 9,
+      "turnRateDeg": 70,
+      "radius": 1.2,
+      "cost": 1500,
+      "buildTime": 12,
+      "weapon": "BarrelBombs",
+      "altitude": 8,
+      "description": "Converted cargo plane that rolls oil-drum bombs out of the back."
+    },
+    {
+      "id": "sable_bombboat",
+      "name": "Bomb Boat",
+      "faction": "sable",
+      "kind": "Unit",
+      "domain": "Sea",
+      "category": "Ship",
+      "model": "boat_patrol",
+      "armor": "Ship",
+      "maxHp": 150,
+      "speed": 9.5,
+      "turnRateDeg": 160,
+      "radius": 0.8,
+      "cost": 450,
+      "buildTime": 5,
+      "weapon": "SuicideCharge",
+      "turretTurnRateDeg": 360,
+      "description": "Fast boat packed with explosives. Rams a ship and blows up with it."
+    },
+    {
+      "id": "sable_freighter",
+      "name": "Armed Freighter",
+      "faction": "sable",
+      "kind": "Unit",
+      "domain": "Sea",
+      "category": "Ship",
+      "model": "boat_destroyer",
+      "armor": "Ship",
+      "maxHp": 900,
+      "speed": 4.0,
+      "turnRateDeg": 55,
+      "radius": 1.6,
+      "cost": 1800,
+      "buildTime": 15,
+      "weapon": "FreighterRockets",
+      "deepDraft": true,
+      "turretTurnRateDeg": 120,
+      "description": "A merchant ship with rocket launchers in the hold. Needs deep water."
     }
   ]
 }

@@ -95,23 +95,28 @@ public partial class RtsCamera : Node3D
         _trauma = Mathf.Max(0f, _trauma - dt * 1.5f);
         if (!InputEnabled)
         {
+            ReleaseMouse();
             _yaw += _orbitSpeed * dt;
             UpdateBoom();
             return;
         }
+        ConfineMouse();
         Vector2 pan = Vector2.Zero;
         if (Input.IsKeyPressed(Key.Left)) pan.X -= 1;
         if (Input.IsKeyPressed(Key.Right)) pan.X += 1;
         if (Input.IsKeyPressed(Key.Up)) pan.Y += 1;
         if (Input.IsKeyPressed(Key.Down)) pan.Y -= 1;
 
-        if (_edgeScroll && Settings.EdgeScroll && GetWindow().HasFocus())
+        if (_edgeScroll && Settings.EdgeScroll && GetWindow().HasFocus() && !_middleDragging)
         {
             var vp = GetViewport();
             Vector2 m = vp.GetMousePosition();
             Vector2 size = vp.GetVisibleRect().Size;
-            bool inside = m.X >= 0 && m.Y >= 0 && m.X <= size.X && m.Y <= size.Y;
-            if (inside)
+            // A little past the edge still counts (windowed mode, or the pointer just slipped out),
+            // but not when the mouse is far away on another screen.
+            const float slack = 60f;
+            bool near = m.X >= -slack && m.Y >= -slack && m.X <= size.X + slack && m.Y <= size.Y + slack;
+            if (near)
             {
                 if (m.X < EdgeMargin) pan.X -= 1;
                 if (m.X > size.X - EdgeMargin) pan.X += 1;
@@ -142,14 +147,39 @@ public partial class RtsCamera : Node3D
                 _middleDragging = mb.Pressed;
                 break;
             case InputEventMouseMotion mm when _middleDragging:
-                Pan(new Vector2(-mm.Relative.X, mm.Relative.Y) * (_distance * 0.0025f));
+            {
+                // Default: the camera travels the way the mouse moves (mouse up = scroll north).
+                // "Grab" mode instead pulls the map along with the mouse.
+                var d = new Vector2(mm.Relative.X, -mm.Relative.Y) * (_distance * 0.0025f);
+                Pan(Settings.GrabDrag ? -d : d);
                 break;
+            }
             case InputEventKey { Pressed: true, Keycode: Key.Home }:
                 _yaw = 0f;
                 _distance = 48f;
                 break;
         }
     }
+
+    private bool _confined;
+
+    /// <summary>During a battle the pointer stays in the window, so pushing it against an edge always scrolls.</summary>
+    private void ConfineMouse()
+    {
+        bool want = Settings.ConfineMouse && _edgeScroll && GetWindow().HasFocus() && !GetTree().Paused;
+        if (want == _confined) return;
+        _confined = want;
+        Input.MouseMode = want ? Input.MouseModeEnum.Confined : Input.MouseModeEnum.Visible;
+    }
+
+    private void ReleaseMouse()
+    {
+        if (!_confined) return;
+        _confined = false;
+        Input.MouseMode = Input.MouseModeEnum.Visible;
+    }
+
+    public override void _ExitTree() => ReleaseMouse();
 
     /// <summary>Pan in screen-relative directions: x = right, y = forward (up the screen).</summary>
     private void Pan(Vector2 amount)

@@ -549,6 +549,15 @@ public sealed class Terrain
     public bool IsLandWalkable(int x, int y) =>
         TypeAt(x, y) is CellType.Grass or CellType.Beach or CellType.OilField or CellType.OilWell or CellType.Bridge or CellType.Ford;
 
+    /// <summary>Vehicles: land, bridges, but not fords (stepping stones are for infantry).</summary>
+    public bool IsVehicleWalkable(int x, int y) => IsLandWalkable(x, y) && TypeAt(x, y) != CellType.Ford;
+
+    /// <summary>Deep water for destroyers and battleships: the middle of lakes, wide rivers and the sea.</summary>
+    public bool IsDeepNavigable(int x, int y) => IsSeaNavigable(x, y) && Shore(x + 0.5f, y + 0.5f) <= DeepWater;
+
+    /// <summary>Shore value at which water counts as deep enough for big ships.</summary>
+    public const float DeepWater = -2.2f;
+
     public bool IsBuildable(int x, int y) => TypeAt(x, y) is CellType.Grass or CellType.Beach;
 
     /// <summary>Ships need open water a little away from the beach.</summary>

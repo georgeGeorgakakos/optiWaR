@@ -20,6 +20,7 @@ public partial class SkirmishPanel : PanelContainer
     {
         ("helios", "Helios Directorate", "Fast, precise, high-tech. Strong air power, artillery and a helicopter gunship."),
         ("ferrum", "Ferrum Legion", "Heavy armour, cheap power and brute force. Slow but hard to stop."),
+        ("sable", "Sable Front", "Guerrillas: cheap, fast and everywhere. Technicals, rocket buggies and bomb boats; every enemy unit they destroy pays them back in salvaged oil."),
     };
 
     private static readonly float[] Oils = { 2500, 5000, 10000, 20000 };

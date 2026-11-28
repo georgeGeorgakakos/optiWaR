@@ -5,7 +5,7 @@ public static class GameInfo
 {
     public const string Title = "optiWaR";
     public const string Subtitle = "REAL-TIME STRATEGY";
-    public const string Version = "0.6.0";
+    public const string Version = "0.7.1";
     public const string Author = "George Georgakakos";
     public const string AuthorNative = "Γιώργος Γεωργακάκος";
     public const string Year = "2026";

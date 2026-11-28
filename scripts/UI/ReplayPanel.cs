@@ -50,7 +50,7 @@ public partial class ReplayPanel : PanelContainer
                 var result = UiTheme.Text(Lang.Upper(Lang.T(won ? "VICTORY" : r.Result == "Defeat" ? "DEFEAT" : "REPLAY")) + $"  ·  {GameRootTime(r.Tick)}", 15,
                     won ? UiTheme.Victory : UiTheme.Defeat, UiTheme.Bold);
                 info.AddChild(result);
-                info.AddChild(UiTheme.Text(r.Name + (r.Version < 2 ? "  ·  " + Lang.T("older version, may play differently") : ""), 23, UiTheme.Ink, UiTheme.Bold));
+                info.AddChild(UiTheme.Text(r.Name + (r.Version < 3 ? "  ·  " + Lang.T("older version, may play differently") : ""), 23, UiTheme.Ink, UiTheme.Bold));
                 info.AddChild(UiTheme.Text($"{r.SavedAt}  ·  {Cap(r.PlayerFaction)} vs {Cap(r.EnemyFaction)}  ·  {Lang.T(GameSession.DifficultyNames[Math.Clamp(r.Difficulty, 0, 3)])}", 16, UiTheme.Muted, UiTheme.SemiBold));
                 row.AddChild(info);
 

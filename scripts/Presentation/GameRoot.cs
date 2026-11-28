@@ -835,6 +835,8 @@ public partial class GameRoot : Node3D
             else if (arg.StartsWith("--tab=")) _tabForShot = arg["--tab=".Length..];
             else if (arg.StartsWith("--ghost=")) _ghostForShot = arg["--ghost=".Length..];
             else if (arg.StartsWith("--map=")) GameSession.MapFile = $"res://data/maps/{arg["--map=".Length..]}.json";
+            else if (arg.StartsWith("--faction=")) GameSession.PlayerFaction = arg["--faction=".Length..];
+            else if (arg.StartsWith("--enemy-faction=")) GameSession.EnemyFaction = arg["--enemy-faction=".Length..];
             else if (arg.StartsWith("--view="))
             {
                 var v = arg["--view=".Length..].Split(',');
