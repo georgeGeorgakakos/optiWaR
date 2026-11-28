@@ -1,0 +1,5 @@
+Model: Boeing B-52 Stratofortress
+Author: bohmerang (https://sketchfab.com/bohmerang)
+Source: https://sketchfab.com/3d-models/boeing-b-52-stratofortress-38b0c64bd552431394efa8625d7f5144
+License: CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+Changes: renamed file; node names adjusted for turret/rotor detection.

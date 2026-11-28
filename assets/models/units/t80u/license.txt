@@ -1,0 +1,5 @@
+Model: Tank T-80U
+Author: javanilga (https://sketchfab.com/javanilga)
+Source: https://sketchfab.com/3d-models/tank-t-80u-ebf4b55eeabb421cbf2758a2ec948439
+License: CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+Changes: renamed file; node names adjusted for turret/rotor detection where needed.

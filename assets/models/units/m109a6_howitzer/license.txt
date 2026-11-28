@@ -1,0 +1,5 @@
+Model: M109A6 Paladin Self-Propelled Howitzer
+Author: Muhamad Mirza Arrafi (https://sketchfab.com/nazidefenseforceofficial)
+Source: https://sketchfab.com/3d-models/m109a6-paladin-self-propelled-howitzer-7bc24252d4b84ac5bb7fd3b67f119b0a
+License: CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+Changes: renamed file; node names adjusted for turret/rotor detection.

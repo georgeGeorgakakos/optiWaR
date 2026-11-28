@@ -1,0 +1,54 @@
+{
+  "name": "Frostfall",
+  "description": "A snowbound valley under a frozen plateau. A waterfall pours off the cliffs into a river that runs to a half-frozen lake. Two ramps climb to rich oil on the plateau; one bridge crosses the river.",
+  "width": 160,
+  "height": 112,
+  "seed": 9001,
+  "mirror": true,
+  "theme": "snow",
+  "weather": "Snow",
+
+  "coast": { "baseY": 400, "amplitude": 0, "frequency": 0.05 },
+  "hills": { "amplitude": 2.2, "frequency": 0.045 },
+
+  "bases": [
+    { "team": 1, "x": 22, "y": 54 },
+    { "team": 2, "x": 138, "y": 54 }
+  ],
+
+  "mountains": [
+    { "x": 80, "y": 14, "r": 21, "height": 7, "plateau": true, "stretch": 1.6, "ramps": [ 128 ], "rampWidth": 8, "rampLength": 13 },
+    { "x": 22, "y": 8, "r": 14, "height": 9, "core": 0.45, "stretch": 1.5 },
+    { "x": 8, "y": 100, "r": 12, "height": 7, "core": 0.45 }
+  ],
+  "rivers": [
+    { "points": [ { "x": 80, "y": 38.3 }, { "x": 79, "y": 54 }, { "x": 80, "y": 70 } ], "width": 9, "meander": 1.0 }
+  ],
+  "lakes": [
+    { "x": 80, "y": 84, "rx": 28, "ry": 12, "rotation": 0, "wobble": 0.15 }
+  ],
+  "waterfalls": [
+    { "x": 80, "y": 35, "dir": 90, "width": 6, "height": 7 }
+  ],
+  "bridges": [
+    { "x1": 72, "y1": 56, "x2": 88, "y2": 56, "width": 4, "kind": "bridge" }
+  ],
+
+  "forests": [
+    { "x": 40, "y": 28, "r": 5 }, { "x": 10, "y": 34, "r": 4 }, { "x": 40, "y": 98, "r": 6 },
+    { "x": 56, "y": 46, "r": 4 }, { "x": 30, "y": 76, "r": 4 }
+  ],
+  "rocks": [
+    { "x": 46, "y": 62, "w": 3, "h": 4 }
+  ],
+  "town": { "x": 54, "y": 60, "w": 16, "h": 16 },
+
+  "oilWells": [
+    { "x": 33, "y": 44 }, { "x": 32, "y": 66 }, { "x": 12, "y": 60 }, { "x": 70, "y": 12 }, { "x": 62, "y": 22 }, { "x": 46, "y": 80 }
+  ],
+  "oilFields": [
+    { "x": 38, "y": 56, "r": 3 },
+    { "x": 80, "y": 12, "r": 5, "amount": 40000 },
+    { "x": 48, "y": 104, "r": 3.5, "amount": 14000 }
+  ]
+}

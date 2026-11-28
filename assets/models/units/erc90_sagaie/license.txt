@@ -1,0 +1,11 @@
+Model Information:
+* title:	ERC-90 Sagaie (France)
+* source:	https://sketchfab.com/3d-models/erc-90-sagaie-france-7a72e1f65dd249a582e3e784bce53863
+* author:	42manako (https://sketchfab.com/42manako)
+
+Model License:
+* license type:	CC-BY-NC-4.0 (http://creativecommons.org/licenses/by-nc/4.0/)
+* requirements:	Author must be credited. No commercial use.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "ERC-90 Sagaie (France)" (https://sketchfab.com/3d-models/erc-90-sagaie-france-7a72e1f65dd249a582e3e784bce53863) by 42manako (https://sketchfab.com/42manako) licensed under CC-BY-NC-4.0 (http://creativecommons.org/licenses/by-nc/4.0/)

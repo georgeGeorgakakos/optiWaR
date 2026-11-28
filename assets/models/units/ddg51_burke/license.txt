@@ -1,0 +1,5 @@
+Model: 1:1 Low poly US NAVY DDG-51 USS Arleigh Burke.
+Author: Yi Tsung Lee (https://sketchfab.com/WTigerTw)
+Source: https://sketchfab.com/3d-models/11-low-poly-us-navy-ddg-51-uss-arleigh-burke-17be09c31c6047e4a5969b68c29eba03
+License: CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+Changes: renamed file; node names adjusted for turret/rotor detection where needed.

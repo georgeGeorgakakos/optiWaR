@@ -1,0 +1,5 @@
+Model: German Battleship Turret, Weathered and Aged
+Author: Peter Primini (https://sketchfab.com/Planetrix23)
+Source: https://sketchfab.com/3d-models/german-battleship-turret-weathered-and-aged-eeab59eb7a0048caa96796728699facc
+License: CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+Changes: renamed file; node names adjusted for turret/rotor detection.

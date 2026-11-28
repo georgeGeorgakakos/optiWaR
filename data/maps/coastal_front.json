@@ -1,0 +1,33 @@
+{
+  "name": "Coastal Front",
+  "description": "Two bases on a hilly coast. A neutral town and rich oil fields in the middle; the sea runs along the south.",
+  "width": 160,
+  "height": 112,
+  "seed": 1337,
+  "mirror": true,
+
+  "coast": { "baseY": 84, "amplitude": 5, "frequency": 0.07, "bayX": 80, "bayWidth": 46, "bayDepth": 22 },
+  "hills": { "amplitude": 2.4, "frequency": 0.05 },
+
+  "bases": [
+    { "team": 1, "x": 22, "y": 42 },
+    { "team": 2, "x": 138, "y": 42 }
+  ],
+
+  "forests": [
+    { "x": 34, "y": 10, "r": 7 }, { "x": 8, "y": 72, "r": 5 }, { "x": 50, "y": 68, "r": 5 },
+    { "x": 58, "y": 30, "r": 3.5 }, { "x": 14, "y": 20, "r": 4 }
+  ],
+  "rocks": [
+    { "x": 46, "y": 44, "w": 3, "h": 9 }, { "x": 40, "y": 58, "w": 5, "h": 3 }, { "x": 62, "y": 8, "w": 4, "h": 3 }
+  ],
+  "town": { "x": 63, "y": 20, "w": 16, "h": 26 },
+
+  "oilWells": [
+    { "x": 33, "y": 30 }, { "x": 31, "y": 55 }, { "x": 12, "y": 50 }, { "x": 52, "y": 18 }, { "x": 56, "y": 54 }, { "x": 74, "y": 8 }
+  ],
+  "oilFields": [
+    { "x": 38, "y": 42, "r": 3.5, "amount": 12000 },
+    { "x": 80, "y": 54, "r": 4.5, "amount": 30000 }
+  ]
+}

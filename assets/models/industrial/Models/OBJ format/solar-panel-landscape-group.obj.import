@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://d1txqqqwhdv18"
+path="res://.godot/imported/solar-panel-landscape-group.obj-bc0b2dbf2d8804a64b17a45cc09d15ef.mesh"
+
+[deps]
+
+files=["res://.godot/imported/solar-panel-landscape-group.obj-bc0b2dbf2d8804a64b17a45cc09d15ef.mesh"]
+
+source_file="res://assets/models/industrial/Models/OBJ format/solar-panel-landscape-group.obj"
+dest_files=["res://.godot/imported/solar-panel-landscape-group.obj-bc0b2dbf2d8804a64b17a45cc09d15ef.mesh", "res://.godot/imported/solar-panel-landscape-group.obj-bc0b2dbf2d8804a64b17a45cc09d15ef.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

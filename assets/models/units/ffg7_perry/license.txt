@@ -1,0 +1,5 @@
+Model: USS Oliver Hazard Perry FFG-7
+Author: Muhamad Mirza Arrafi (https://sketchfab.com/nazidefenseforceofficial)
+Source: https://sketchfab.com/3d-models/uss-oliver-hazard-perry-ffg-7-71b9c67448164fdeb5740ad6b3e1fa69
+License: CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+Changes: renamed file; node names adjusted for turret/rotor detection where needed.

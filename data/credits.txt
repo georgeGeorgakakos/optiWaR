@@ -1,0 +1,37 @@
+# One line per model or texture that needs a credit (CC Attribution licences).
+# Format: Model name — Author — Licence — Link
+Poly Haven textures and sky — polyhaven.com — CC0
+Downtown City MegaKit textures — Quaternius — CC0
+MiG-21 Fishbed - cold war era fighter — NETRUNNER_pl — CC BY 4.0 — https://sketchfab.com/3d-models/mig-21-fishbed-cold-war-era-fighter-free-18927e007c3b47ed9e676f88b4adb578
+Military RTS Character — Britdawgmasterfunk — CC Attribution / CC0
+WW2 RTS & SLG Production Buildings Pack — Winyunq — CC BY 4.0
+General Dynamics M1A2 Abrams Main Battle Tank — Muhamad Mirza Arrafi — CC BY 4.0 — https://sketchfab.com/3d-models/general-dynamics-m1a2-abrams-main-battle-tank-10a16c96ca8b4ebc855915f5d5202046
+XM8 Tank [AGS] Armored Gun System — Muhamad Mirza Arrafi — CC BY 4.0 — https://sketchfab.com/3d-models/xm8-tank-ags-armored-gun-system-1d59e6bf19344817bd29d8348a0590ed
+MIM-104 Patriot Surface-To-Air Missile (SAM) — Muhamad Mirza Arrafi — CC BY 4.0 — https://sketchfab.com/3d-models/mim-104-patriot-surface-to-air-missile-sam-7a64d0af78514a159877edab1ab2bccb
+M109A6 Paladin Self-Propelled Howitzer — Muhamad Mirza Arrafi — CC BY 4.0 — https://sketchfab.com/3d-models/m109a6-paladin-self-propelled-howitzer-7bc24252d4b84ac5bb7fd3b67f119b0a
+Boeing AH-64D Apache Combat Helicopter — Muhamad Mirza Arrafi — CC BY 4.0 — https://sketchfab.com/3d-models/boeing-ah-64d-apache-combat-helicopter-c3b58008c46b45048fdd7dd283a3c8c8
+F16 — manilov.ap — CC BY 4.0 — https://sketchfab.com/3d-models/f16-4eecf423b8454c2ba2a371a7bfe9f157
+Boeing B-52 Stratofortress — bohmerang — CC BY 4.0 — https://sketchfab.com/3d-models/boeing-b-52-stratofortress-38b0c64bd552431394efa8625d7f5144
+USS Oliver Hazard Perry FFG-7 — Muhamad Mirza Arrafi — CC BY 4.0 — https://sketchfab.com/3d-models/uss-oliver-hazard-perry-ffg-7-71b9c67448164fdeb5740ad6b3e1fa69
+1:1 Low poly US NAVY DDG-51 USS Arleigh Burke. — Yi Tsung Lee — CC BY 4.0 — https://sketchfab.com/3d-models/11-low-poly-us-navy-ddg-51-uss-arleigh-burke-17be09c31c6047e4a5969b68c29eba03
+Frieghtliner Oil Tanker — ROGUE — CC BY 4.0 — https://sketchfab.com/3d-models/frieghtliner-oil-tanker-41ac5e159b5a49819206f196509c0427
+Ural ATZ-5-4320 Fuel truck — Basic Hsu — CC BY 4.0 — https://sketchfab.com/3d-models/ural-atz-5-4320-fuel-truck-7bc58316824740ab94e9784f17f9f777
+BTR 80 — Brout — CC BY 4.0 — https://sketchfab.com/3d-models/btr-80-004c8509eb1e4aad8093eba9b4707e79
+Uralvagonzavod T-90AM Main Battle Tank — Muhamad Mirza Arrafi — CC BY 4.0 — https://sketchfab.com/3d-models/uralvagonzavod-t-90am-main-battle-tank-619de9f0908e4c8395fe036ffe6e3884
+Tank T-80U — javanilga — CC BY 4.0 — https://sketchfab.com/3d-models/tank-t-80u-ebf4b55eeabb421cbf2758a2ec948439
+tank shilka — mebelain2020 — CC BY 4.0 — https://sketchfab.com/3d-models/tank-shilka-1d432618b2794f89b275a6b76a6a4935
+Tupolev Tu-95 "Bear" — helijah — CC BY 4.0 — https://sketchfab.com/3d-models/tupolev-tu-95-bear-c0f87ce4c461451a96e9d0a0990831b3
+Petya Class Frigate Soviet Ship — Savy — CC BY 4.0 — https://sketchfab.com/3d-models/petya-class-frigate-soviet-ship-efd027ac8e10475d8583ece79fcb8ef8
+Kirov-class cruiser — SB-129 — CC BY 4.0 — https://sketchfab.com/3d-models/kirov-class-cruiser-ca6deeb84f6d470fa8c05e6dbbafc4e4
+Military Control Building - Game Ready — 3RDimens — CC BY 4.0 — https://sketchfab.com/3d-models/military-control-building-game-ready-2bff5075256e4370b93ad58237567008
+Tres Xemeneies — novusod — CC BY 4.0 — https://sketchfab.com/3d-models/tres-xemeneies-bb89e193d1644f909c09effeef2e469d
+Gas / Oil Tank / Refinery / Storage — burnedhrum — CC BY 4.0 — https://sketchfab.com/3d-models/gas-oil-tank-refinery-storage-f386d1acb6eb4e8dbdd6fa19d2ce801e
+Oil Pump Jack — Machine Meza — CC BY 4.0 — https://sketchfab.com/3d-models/oil-pump-jack-73e9e419df5748ceb1bbbd333c5ce8d1
+Jack Pump — Oakioats — CC BY 4.0 — https://sketchfab.com/3d-models/jack-pump-f4c32942063345179f7bc6386299eb57
+Small Barracks — creationwasteland — CC BY 4.0 — https://sketchfab.com/3d-models/small-barracks-6bf1d1cb834d433bb3cd169695d87bc2
+Military Style Building (with animations) — TampaJoey — CC BY 4.0 — https://sketchfab.com/3d-models/military-style-building-with-animations-1671685e1dd94b6e9216ead632f08f6e
+j type hanger — ElectricLeo — CC BY 4.0 — https://sketchfab.com/3d-models/j-type-hanger-d86713d61b4941378a6ad21569e0cbac
+Centurion C-RAM — Muhamad Mirza Arrafi — CC BY 4.0 — https://sketchfab.com/3d-models/centurion-c-ram-10ea7349c7574ca7a43991eece92c9a9
+German Battleship Turret, Weathered and Aged — Peter Primini — CC BY 4.0 — https://sketchfab.com/3d-models/german-battleship-turret-weathered-and-aged-eeab59eb7a0048caa96796728699facc
+Fira Sans Condensed font — Mozilla / Carrois — SIL Open Font Licence 1.1
+Sound effects and ambient music — generated for optiWaR

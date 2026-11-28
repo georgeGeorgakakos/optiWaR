@@ -1,0 +1,5 @@
+Model: Ural ATZ-5-4320 Fuel truck
+Author: Basic Hsu (https://sketchfab.com/Hsu.Pei.Ge)
+Source: https://sketchfab.com/3d-models/ural-atz-5-4320-fuel-truck-7bc58316824740ab94e9784f17f9f777
+License: CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+Changes: renamed file; node names adjusted for turret/rotor detection where needed.

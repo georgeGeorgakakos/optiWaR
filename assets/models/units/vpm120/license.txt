@@ -1,0 +1,11 @@
+Model Information:
+* title:	VPM-120 (France)
+* source:	https://sketchfab.com/3d-models/vpm-120-france-43447ba34bec4f749c9a3a166930c3a8
+* author:	42manako (https://sketchfab.com/42manako)
+
+Model License:
+* license type:	CC-BY-NC-4.0 (http://creativecommons.org/licenses/by-nc/4.0/)
+* requirements:	Author must be credited. No commercial use.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "VPM-120 (France)" (https://sketchfab.com/3d-models/vpm-120-france-43447ba34bec4f749c9a3a166930c3a8) by 42manako (https://sketchfab.com/42manako) licensed under CC-BY-NC-4.0 (http://creativecommons.org/licenses/by-nc/4.0/)

@@ -1,0 +1,5 @@
+Model: j type hanger
+Author: ElectricLeo (https://sketchfab.com/ElectricLeo)
+Source: https://sketchfab.com/3d-models/j-type-hanger-d86713d61b4941378a6ad21569e0cbac
+License: CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+Changes: renamed file; node names adjusted for turret/rotor detection where needed.

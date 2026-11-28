@@ -1,0 +1,11 @@
+Model Information:
+* title:	VUH-90
+* source:	https://sketchfab.com/3d-models/vuh-90-46b7126342e64e2280f4057433000cc7
+* author:	thientrung2004pr (https://sketchfab.com/U.SSCIFI)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "VUH-90" (https://sketchfab.com/3d-models/vuh-90-46b7126342e64e2280f4057433000cc7) by thientrung2004pr (https://sketchfab.com/U.SSCIFI) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

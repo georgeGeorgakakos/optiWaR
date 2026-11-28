@@ -1,0 +1,5 @@
+Model: tank shilka
+Author: mebelain2020 (https://sketchfab.com/mebelain2020)
+Source: https://sketchfab.com/3d-models/tank-shilka-1d432618b2794f89b275a6b76a6a4935
+License: CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+Changes: renamed file; node names adjusted for turret/rotor detection.

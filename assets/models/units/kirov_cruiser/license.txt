@@ -1,0 +1,5 @@
+Model: Kirov-class cruiser
+Author: SB-129 (https://sketchfab.com/hrd4588)
+Source: https://sketchfab.com/3d-models/kirov-class-cruiser-ca6deeb84f6d470fa8c05e6dbbafc4e4
+License: CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+Changes: renamed file; node names adjusted for turret/rotor detection where needed.

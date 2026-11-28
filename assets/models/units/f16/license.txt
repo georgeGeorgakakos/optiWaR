@@ -1,0 +1,5 @@
+Model: F16
+Author: manilov.ap (https://sketchfab.com/manilov.ap)
+Source: https://sketchfab.com/3d-models/f16-4eecf423b8454c2ba2a371a7bfe9f157
+License: CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+Changes: renamed file; node names adjusted for turret/rotor detection where needed.

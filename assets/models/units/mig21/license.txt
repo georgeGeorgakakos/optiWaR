@@ -1,0 +1,11 @@
+Model Information:
+* title:	MIG-21 Fishbed - cold war era fighter - free
+* source:	https://sketchfab.com/3d-models/mig-21-fishbed-cold-war-era-fighter-free-18927e007c3b47ed9e676f88b4adb578
+* author:	NETRUNNER_pl (https://sketchfab.com/NETRUNNER_pl)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "MIG-21 Fishbed - cold war era fighter - free" (https://sketchfab.com/3d-models/mig-21-fishbed-cold-war-era-fighter-free-18927e007c3b47ed9e676f88b4adb578) by NETRUNNER_pl (https://sketchfab.com/NETRUNNER_pl) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

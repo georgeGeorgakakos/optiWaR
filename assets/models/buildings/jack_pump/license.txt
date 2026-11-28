@@ -1,0 +1,5 @@
+Model: Jack Pump
+Author: Oakioats (https://sketchfab.com/Oakioats)
+Source: https://sketchfab.com/3d-models/jack-pump-f4c32942063345179f7bc6386299eb57
+License: CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+Changes: renamed file; node names adjusted for turret/rotor detection where needed.

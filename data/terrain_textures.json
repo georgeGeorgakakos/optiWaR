@@ -1,0 +1,19 @@
+{
+  // Ground texture layers. Put the downloaded files anywhere under
+  // assets/textures/terrain/ (subfolders are fine). A layer is matched by its
+  // "name" appearing in the file name, plus a map keyword:
+  //   colour:  _diff  _diffuse  _albedo  _color  _basecolor
+  //   normal:  _nor_gl  _normalgl   (DirectX normals _nor_dx / _normaldx also work)
+  // Missing layers fall back to the built-in procedural look.
+  //   scale  = metres (map cells) covered by one repeat of the texture
+  //   tint   = colour multiplier, to make photos from different sources match
+  //   normal = bump strength
+  "layers": {
+    "grass":    { "name": "leafy_grass",        "scale": 8,  "tint": [0.86, 0.98, 0.78],  "normal": 0.8 },
+    "dirt":     { "name": "forrest_ground_01",  "scale": 6,  "tint": [0.9, 0.9, 0.9],  "normal": 1.0 },
+    "sand":     { "name": "coast_sand_01",      "scale": 6,  "tint": [1.0, 1.0, 1.0],  "normal": 0.7 },
+    "rock":     { "name": "aerial_ground_rock", "scale": 9,  "tint": [1.0, 1.0, 1.0],  "normal": 1.2 },
+    "pavement": { "name": "concrete_rock_path", "scale": 5,  "tint": [0.95, 0.95, 0.95], "normal": 0.8 },
+    "oil":      { "name": "burned_ground_01",   "scale": 5,  "tint": [0.45, 0.42, 0.40], "normal": 0.8 }
+  }
+}

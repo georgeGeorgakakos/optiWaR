@@ -1,0 +1,5 @@
+Model: Uralvagonzavod T-90AM Main Battle Tank
+Author: Muhamad Mirza Arrafi (https://sketchfab.com/nazidefenseforceofficial)
+Source: https://sketchfab.com/3d-models/uralvagonzavod-t-90am-main-battle-tank-619de9f0908e4c8395fe036ffe6e3884
+License: CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+Changes: renamed file; node names adjusted for turret/rotor detection where needed.

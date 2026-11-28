@@ -1,0 +1,5 @@
+Model: Military Style Building (with animations)
+Author: TampaJoey (https://sketchfab.com/TampaJoey)
+Source: https://sketchfab.com/3d-models/military-style-building-with-animations-1671685e1dd94b6e9216ead632f08f6e
+License: CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+Changes: renamed file; node names adjusted for turret/rotor detection where needed.

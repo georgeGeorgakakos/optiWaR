@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>optiWaR · Field Manual</title>
+<meta name="description" content="optiWaR, a real-time strategy game by George Georgakakos. Interactive field manual: units, damage calculator, veterancy and tech trees.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans+Condensed:wght@400;500;600&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#080b09; --bg2:#0c110d; --panel:#101712; --panel2:#141d17; --line:#24301f; --line2:#33432c;
+  --gold:#f5c457; --gold-dim:#9e7d38; --ink:#eef0e3; --muted:#a6ae9c; --faint:#6f7867;
+  --helios:#4fb6ff; --ferrum:#ff5b4a; --good:#72f27f; --bad:#ff5c4d;
+  --head:'Rajdhani',system-ui,sans-serif; --body:'Fira Sans Condensed',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--body);-webkit-font-smoothing:antialiased}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(1200px 600px at 75% -10%,rgba(245,196,87,.08),transparent 60%),
+             repeating-linear-gradient(0deg,rgba(255,255,255,.012) 0 1px,transparent 1px 4px)}
+a{color:var(--gold)}
+.wrap{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:0 28px}
+h1,h2,h3,.head{font-family:var(--head);font-weight:700;letter-spacing:.02em;margin:0}
+
+/* ---------- hero */
+header.hero{position:relative;border-bottom:1px solid var(--line);overflow:hidden}
+.hero-img{position:absolute;inset:0;background:#0b0f0c center/cover no-repeat;opacity:.55;filter:saturate(.9)}
+.hero-img:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,11,9,.97) 0%,rgba(8,11,9,.78) 42%,rgba(8,11,9,.25) 100%),linear-gradient(0deg,var(--bg),transparent 40%)}
+.hero .wrap{padding-top:84px;padding-bottom:64px}
+.eyebrow{font:600 14px/1 var(--head);letter-spacing:.42em;color:var(--gold-dim);text-transform:uppercase}
+.hero h1{font-size:clamp(64px,10vw,124px);line-height:.86;color:var(--gold);margin:14px 0 6px;text-shadow:0 6px 40px rgba(0,0,0,.6)}
+.hero p.lead{max-width:560px;font-size:19px;color:var(--ink);margin:18px 0 26px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line2);background:rgba(16,23,18,.75);padding:5px 11px;font:600 13px/1.2 var(--head);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.chip b{color:var(--ink)}
+.cta{display:flex;gap:12px;margin-top:28px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:12px 20px;border:1px solid var(--gold-dim);background:rgba(245,196,87,.08);color:var(--gold);font:700 16px/1 var(--head);letter-spacing:.14em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:.18s}
+.btn:hover{background:var(--gold);color:#111}
+.btn.ghost{border-color:var(--line2);color:var(--ink);background:transparent}
+.btn.ghost:hover{border-color:var(--gold);color:var(--gold);background:transparent}
+
+/* ---------- nav */
+nav.tabs{position:sticky;top:0;z-index:20;background:rgba(8,11,9,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:2px;overflow-x:auto}
+nav.tabs button{flex:none;background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);font:700 17px/1 var(--head);letter-spacing:.12em;text-transform:uppercase;padding:18px 16px 15px;cursor:pointer}
+nav.tabs button:hover{color:var(--ink)}
+nav.tabs button[aria-selected=true]{color:var(--gold);border-color:var(--gold)}
+section.page{display:none;padding:44px 0 80px}
+section.page.on{display:block;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:24px}
+.sec-head h2{font-size:42px;color:var(--ink)}
+.sec-head p{margin:6px 0 0;color:var(--muted);max-width:640px}
+
+/* ---------- controls */
+.seg{display:inline-flex;border:1px solid var(--line2)}
+.seg button{background:transparent;border:0;border-right:1px solid var(--line2);color:var(--muted);padding:9px 14px;font:700 14px/1 var(--head);letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--gold);color:#111}
+.seg button.on.helios{background:var(--helios)}
+.seg button.on.ferrum{background:var(--ferrum);color:#fff}
+.filters{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+select,input[type=range]{accent-color:var(--gold)}
+select{background:var(--panel);color:var(--ink);border:1px solid var(--line2);padding:9px 10px;font:500 16px var(--body);min-width:0;width:100%}
+label.f{display:block;font:700 12px/1 var(--head);letter-spacing:.18em;text-transform:uppercase;color:var(--gold-dim);margin:0 0 7px}
+
+/* ---------- unit cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));gap:14px;margin-top:22px}
+.card{position:relative;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);padding:0 0 14px;cursor:pointer;transition:transform .18s,border-color .18s;overflow:hidden}
+.card:hover{transform:translateY(-3px);border-color:var(--gold-dim)}
+.card .pic{height:150px;display:grid;place-items:center;background:radial-gradient(circle at 50% 60%,rgba(255,255,255,.07),transparent 65%)}
+.card .pic img{max-width:84%;max-height:140px;filter:drop-shadow(0 10px 14px rgba(0,0,0,.6))}
+.card .pic .ph{font:700 54px var(--head);color:var(--line2)}
+.card .tag{position:absolute;top:10px;left:10px;font:700 11px/1 var(--head);letter-spacing:.16em;text-transform:uppercase;padding:4px 7px;background:rgba(0,0,0,.5);color:var(--muted)}
+.card .cost{position:absolute;top:10px;right:10px;font:700 15px/1 var(--head);color:var(--gold)}
+.card h3{font-size:22px;padding:4px 14px 0;color:var(--ink)}
+.card .sub{padding:0 14px;color:var(--muted);font-size:14px}
+.bars{padding:10px 14px 0;display:grid;gap:5px}
+.bar{display:grid;grid-template-columns:46px 1fr 44px;align-items:center;gap:8px;font:600 12px/1 var(--head);letter-spacing:.1em;color:var(--faint)}
+.bar i{display:block;height:5px;background:var(--line);position:relative}
+.bar i b{position:absolute;inset:0 auto 0 0;background:var(--gold);transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.bar span{color:var(--ink);text-align:right;font-family:var(--body);font-weight:500;letter-spacing:0;font-size:13px}
+.card.helios:before,.card.ferrum:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px}
+.card.helios:before{background:var(--helios)} .card.ferrum:before{background:var(--ferrum)}
+
+/* ---------- drawer */
+.drawer{position:fixed;inset:0;z-index:50;display:none}
+.drawer.on{display:block}
+.drawer .scrim{position:absolute;inset:0;background:rgba(0,0,0,.6)}
+.drawer .body{position:absolute;right:0;top:0;bottom:0;width:min(560px,100%);background:var(--bg2);border-left:1px solid var(--gold-dim);overflow:auto;padding:28px;animation:slide .28s ease}
+@keyframes slide{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+.drawer .close{position:absolute;right:16px;top:14px;background:none;border:0;color:var(--muted);font-size:28px;cursor:pointer}
+.drawer .hero-pic{height:230px;display:grid;place-items:center;background:radial-gradient(circle at 50% 60%,rgba(245,196,87,.12),transparent 60%);margin:-6px -6px 10px}
+.drawer .hero-pic img{max-height:220px;max-width:90%}
+.drawer h3{font-size:36px;color:var(--gold)}
+.drawer p.desc{color:var(--ink)}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);margin:16px 0}
+.kv div{background:var(--panel);padding:10px 12px}
+.kv small{display:block;font:700 11px/1 var(--head);letter-spacing:.16em;text-transform:uppercase;color:var(--gold-dim);margin-bottom:5px}
+.kv b{font:600 19px/1.1 var(--head);letter-spacing:.02em}
+table{border-collapse:collapse;width:100%}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left}
+th{font:700 12px/1 var(--head);letter-spacing:.14em;text-transform:uppercase;color:var(--gold-dim)}
+.linkchip{display:inline-block;margin:3px 4px 0 0;padding:4px 8px;border:1px solid var(--line2);font-size:13px;cursor:pointer;color:var(--ink)}
+.linkchip:hover{border-color:var(--gold);color:var(--gold)}
+
+/* ---------- calculator */
+.calc{display:grid;grid-template-columns:1fr 300px 1fr;gap:20px;align-items:start}
+.side{background:var(--panel);border:1px solid var(--line);padding:18px}
+.side .who{display:flex;gap:14px;align-items:center;margin:14px 0}
+.side .who img{width:92px;height:92px;object-fit:contain;background:radial-gradient(circle,rgba(255,255,255,.06),transparent 70%)}
+.side .who h4{margin:0;font:700 24px/1 var(--head)}
+.side .who small{color:var(--muted)}
+.ranks{display:flex;gap:6px;margin-top:4px}
+.ranks button{flex:1;padding:8px 4px;background:transparent;border:1px solid var(--line2);color:var(--muted);font:700 12px/1 var(--head);letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+.ranks button.on{border-color:var(--gold);color:var(--gold);background:rgba(245,196,87,.08)}
+.verdict{background:linear-gradient(180deg,#141b16,#0d120f);border:1px solid var(--gold-dim);padding:22px 18px;text-align:center}
+.verdict .big{font:700 64px/1 var(--head);color:var(--gold)}
+.verdict .lbl{font:700 12px/1 var(--head);letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-top:6px}
+.verdict .row{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:9px 0;font-size:15px}
+.verdict .row b{font:600 18px var(--head)}
+.verdict .nohit{color:var(--bad);font:700 20px/1.2 var(--head);letter-spacing:.06em;padding:30px 0}
+.dial{display:block;margin:10px auto 0;cursor:pointer}
+.dial .seg-a{transition:fill .2s}
+.legend{font-size:13px;color:var(--muted);text-align:center;margin-top:4px}
+
+/* ---------- matrix */
+.matrix td,.matrix th{text-align:center}
+.matrix td{font:600 17px var(--head);transition:outline .1s}
+.matrix td:hover{outline:2px solid var(--gold);outline-offset:-2px}
+.matrix th:first-child,.matrix td:first-child{text-align:left}
+
+/* ---------- veterancy */
+.vgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.vcard{background:var(--panel);border:1px solid var(--line);padding:18px;text-align:center}
+.vcard svg{height:56px;margin-bottom:8px}
+.vcard h4{margin:0 0 10px;font:700 24px var(--head)}
+.vcard .stat{display:flex;justify-content:space-between;font-size:15px;padding:5px 0;border-top:1px solid var(--line)}
+.vcard .stat b{font-family:var(--head);font-size:17px}
+.up{color:var(--good)} .dn{color:var(--bad)}
+.xp{margin-top:26px;display:grid;grid-template-columns:320px 1fr;gap:20px;align-items:start}
+.track{position:relative;height:66px;margin-top:22px}
+.track .rail{position:absolute;left:0;right:0;top:26px;height:6px;background:var(--line)}
+.track .fill{position:absolute;left:0;top:26px;height:6px;background:var(--gold)}
+.track .mark{position:absolute;top:0;transform:translateX(-50%);text-align:center;font:700 12px/1.2 var(--head);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.track .mark:after{content:"";display:block;width:2px;height:20px;background:var(--gold-dim);margin:6px auto 0}
+
+/* ---------- tech tree */
+.tree{background:var(--panel);border:1px solid var(--line);overflow:auto}
+.tree svg{display:block}
+.tree .node rect{fill:#0d130f;stroke:var(--line2);stroke-width:1.2;transition:.15s}
+.tree .node text{fill:var(--ink);font:600 13px var(--head);letter-spacing:.03em}
+.tree .node .c{fill:var(--gold-dim);font-size:11px}
+.tree .node:hover rect,.tree .node.hl rect{stroke:var(--gold);fill:#19210f}
+.tree path{fill:none;stroke:var(--line2);stroke-width:1.6;transition:.15s}
+.tree path.hl{stroke:var(--gold);stroke-width:2.4}
+
+footer{border-top:1px solid var(--line);padding:30px 0 50px;color:var(--faint);font-size:14px}
+@media (max-width:900px){.calc,.xp{grid-template-columns:1fr}.vgrid{grid-template-columns:1fr 1fr}.hero .wrap{padding-top:56px}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-img" style="background-image:url('media/hero.jpg')"></div>
+  <div class="wrap">
+    <div class="eyebrow">A real-time strategy game by George Georgakakos</div>
+    <h1>optiWaR</h1>
+    <p class="lead">Two factions fight for oil on a coastal front. Build a base, run derricks and tankers, and command tanks, aircraft and warships in a deterministic simulation where every unit can become a hero.</p>
+    <div class="chips" id="heroChips"></div>
+    <div class="cta">
+      <a class="btn" href="#units" onclick="show('units')">Open the field manual</a>
+      <a class="btn ghost" href="https://github.com/georgeGeorgakakos/optiWaR" id="repoLink">Source on GitHub</a>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist"><div class="wrap">
+  <button data-p="units" aria-selected="true">Units</button>
+  <button data-p="calc">Damage calculator</button>
+  <button data-p="vet">Veterancy</button>
+  <button data-p="tree">Tech tree</button>
+  <button data-p="armor">Armor matrix</button>
+</div></nav>
+
+<main class="wrap">
+
+<section class="page on" id="p-units">
+  <div class="sec-head">
+    <div><h2>Order of battle</h2><p>Every unit and building, straight from <code>data/rules.json</code>. Click a card for the full dossier.</p></div>
+    <div class="filters">
+      <div class="seg" id="facSeg"></div>
+      <div class="seg" id="catSeg"></div>
+    </div>
+  </div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<section class="page" id="p-calc">
+  <div class="sec-head"><div><h2>Damage calculator</h2><p>The same formula the simulation uses: weapon damage × armor multiplier × hit angle × veterancy. Pick two units, their ranks and the side the shot hits.</p></div></div>
+  <div class="calc">
+    <div class="side">
+      <label class="f">Attacker</label><select id="atk"></select>
+      <div class="who" id="atkWho"></div>
+      <label class="f">Attacker rank</label><div class="ranks" id="atkRank"></div>
+    </div>
+    <div>
+      <div class="verdict" id="verdict"></div>
+      <svg class="dial" id="dial" width="210" height="210" viewBox="-105 -105 210 210" aria-label="Hit angle"></svg>
+      <div class="legend">Click the dial: where the shot hits the target</div>
+    </div>
+    <div class="side">
+      <label class="f">Target</label><select id="def"></select>
+      <div class="who" id="defWho"></div>
+      <label class="f">Target rank</label><div class="ranks" id="defRank"></div>
+    </div>
+  </div>
+</section>
+
+<section class="page" id="p-vet">
+  <div class="sec-head"><div><h2>Veterancy</h2><p>Units earn experience equal to the value of what they destroy and are promoted at multiples of their own cost. Heroic units hit 50% harder, shrug off 30% of damage and repair themselves in the field.</p></div></div>
+  <div class="vgrid" id="vgrid"></div>
+  <div class="xp">
+    <div class="side">
+      <label class="f">Unit</label><select id="xpUnit"></select>
+      <div style="height:14px"></div>
+      <label class="f">Kills of</label><select id="xpVictim"></select>
+    </div>
+    <div class="side" id="xpOut"></div>
+  </div>
+</section>
+
+<section class="page" id="p-tree">
+  <div class="sec-head">
+    <div><h2>Tech tree</h2><p>What unlocks what. Hover a structure to light up its requirements; units are listed under the building that trains them.</p></div>
+    <div class="seg" id="treeSeg"></div>
+  </div>
+  <div class="tree" id="tree"></div>
+</section>
+
+<section class="page" id="p-armor">
+  <div class="sec-head"><div><h2>Armor matrix</h2><p>Damage multiplier for each weapon type against each armor class. Side hits on vehicles and ships take <b id="sideMul"></b>×, rear hits <b id="rearMul"></b>×.</p></div></div>
+  <div class="side"><table class="matrix" id="matrix"></table></div>
+</section>
+</main>
+
+<div class="drawer" id="drawer"><div class="scrim" onclick="closeDrawer()"></div><div class="body" id="drawerBody"></div></div>
+
+<footer><div class="wrap">optiWaR is created by George Georgakakos · © <span id="yr">2026</span> · MIT License. 3D models are third-party CC BY 4.0 works credited in <code>data/credits.txt</code>. This page reads the game's own rules file; regenerate it with <code>update-field-manual.ps1</code>.</div></footer>
+
+<script id="rules" type="application/json">/*RULES_JSON_START*/{"startingOil":5000,"productionLines":3,"garrison":{"enabled":true,"cellsPerSoldier":4,"minCapacity":2,"maxCapacity":6,"rangeBonus":2,"armor":"Structure","enterDistance":1.6},"armorFacing":{"enabled":true,"side":1.25,"rear":1.6},"unitScale":{"enabled":true,"factor":0.9,"exponent":0.62,"shipExponent":0.5,"infantryHeight":0.8,"buildingScale":1.4,"maxShipRadius":2.0},"veterancy":{"enabled":true,"xpPerCost":1.0,"thresholds":[1.0,2.5,5.0],"minCost":300,"names":["Rookie","Veteran","Elite","Heroic"],"damage":[1.0,1.15,1.3,1.5],"damageTaken":[1.0,0.9,0.8,0.7],"reload":[1.0,0.95,0.9,0.8],"repair":[0.0,0.0,0.005,0.015]},"armorTable":{"Infantry":{"Bullet":1.0,"Cannon":0.5,"Rocket":0.35,"Flak":0.6,"Bomb":1.0},"Light":{"Bullet":0.6,"Cannon":1.0,"Rocket":1.2,"Flak":0.5,"Bomb":1.0},"Heavy":{"Bullet":0.15,"Cannon":1.0,"Rocket":1.4,"Flak":0.2,"Bomb":1.0},"Aircraft":{"Bullet":0.8,"Cannon":0.0,"Rocket":1.0,"Flak":1.6,"Bomb":0.0},"Ship":{"Bullet":0.25,"Cannon":1.0,"Rocket":1.1,"Flak":0.3,"Bomb":1.2},"Structure":{"Bullet":0.1,"Cannon":0.8,"Rocket":0.9,"Flak":0.1,"Bomb":1.6}},"weapons":{"PulseRifle":{"range":6.0,"damage":8,"cooldown":0.5,"damageType":"Bullet","targets":["Ground","Sea"],"visual":"bullet","aimToleranceDeg":20},"LancerMissile":{"range":8.0,"damage":40,"cooldown":2.2,"damageType":"Rocket","targets":["Ground","Sea"],"visual":"rocket","aimToleranceDeg":12},"RailCannon":{"range":8.0,"damage":28,"cooldown":1.4,"damageType":"Cannon","targets":["Ground","Sea"],"visual":"shell","aimToleranceDeg":8},"PaladinCannon":{"range":9.5,"damage":55,"cooldown":2.2,"damageType":"Cannon","targets":["Ground","Sea"],"visual":"shell","aimToleranceDeg":8},"SkyguardMissile":{"range":12.0,"damage":36,"cooldown":1.0,"damageType":"Flak","targets":["Air"],"visual":"missile","aimToleranceDeg":30},"FalconMissile":{"range":9.0,"damage":35,"cooldown":1.4,"damageType":"Rocket","targets":["Air","Ground","Sea"],"visual":"missile","aimToleranceDeg":25},"ClusterBombs":{"range":3.5,"damage":120,"cooldown":3.0,"damageType":"Bomb","targets":["Ground","Sea"],"visual":"bomb","aimToleranceDeg":80},"NavalAutocannon":{"range":9.0,"damage":14,"cooldown":0.4,"damageType":"Flak","targets":["Air","Sea","Ground"],"visual":"flak","aimToleranceDeg":20},"NavalGun":{"range":17.0,"damage":90,"cooldown":3.0,"damageType":"Cannon","targets":["Ground","Sea"],"visual":"shell","aimToleranceDeg":8},"PulseCannon":{"range":11.0,"damage":45,"cooldown":1.6,"damageType":"Cannon","targets":["Ground","Sea"],"visual":"shell","aimToleranceDeg":8},"AssaultRifle":{"range":6.0,"damage":7,"cooldown":0.45,"damageType":"Bullet","targets":["Ground","Sea"],"visual":"bullet","aimToleranceDeg":20},"RpgLauncher":{"range":7.0,"damage":45,"cooldown":2.4,"damageType":"Rocket","targets":["Ground","Sea"],"visual":"rocket","aimToleranceDeg":12},"BoarCannon":{"range":8.0,"damage":30,"cooldown":1.6,"damageType":"Cannon","targets":["Ground","Sea"],"visual":"shell","aimToleranceDeg":8},"TwinCannon":{"range":9.0,"damage":75,"cooldown":2.8,"damageType":"Cannon","targets":["Ground","Sea"],"visual":"shell","aimToleranceDeg":8},"FlakGun":{"range":10.0,"damage":18,"cooldown":0.5,"damageType":"Flak","targets":["Air"],"visual":"flak","aimToleranceDeg":30},"VultureCannon":{"range":8.0,"damage":14,"cooldown":0.3,"damageType":"Bullet","targets":["Air","Ground","Sea"],"visual":"bullet","aimToleranceDeg":20},"HeavyBombs":{"range":3.5,"damage":160,"cooldown":4.0,"damageType":"Bomb","targets":["Ground","Sea"],"visual":"bomb","aimToleranceDeg":80},"GunboatCannon":{"range":9.0,"damage":16,"cooldown":0.45,"damageType":"Flak","targets":["Air","Sea","Ground"],"visual":"flak","aimToleranceDeg":20},"BattleshipGun":{"range":17.0,"damage":130,"cooldown":4.0,"damageType":"Cannon","targets":["Ground","Sea"],"visual":"shell","aimToleranceDeg":8},"MortarShell":{"range":18.0,"damage":70,"cooldown":4.5,"damageType":"Cannon","targets":["Ground"],"visual":"shell","aimToleranceDeg":15},"GunshipRockets":{"range":9.0,"damage":30,"cooldown":1.1,"damageType":"Rocket","targets":["Ground","Sea"],"visual":"rocket","aimToleranceDeg":25},"SiegeCannon":{"range":10.0,"damage":95,"cooldown":3.2,"damageType":"Cannon","targets":["Ground","Sea"],"visual":"shell","aimToleranceDeg":8},"BastionGun":{"range":11.0,"damage":55,"cooldown":2.0,"damageType":"Cannon","targets":["Ground","Sea"],"visual":"shell","aimToleranceDeg":8}},"factions":[{"id":"helios","name":"Helios Directorate","tagline":"Fast, precise, high-tech. Strong air power and long-range missiles.","style":"sleek","roles":{"hq":"helios_hq","power":"helios_power","refinery":"helios_refinery","derrick":"helios_derrick","barracks":"helios_barracks","factory":"helios_factory","airfield":"helios_airfield","shipyard":"helios_shipyard","turret":"helios_turret","rifle":"helios_ranger","at_infantry":"helios_lancer","harvester":"helios_tanker","light_tank":"helios_swift","heavy_tank":"helios_paladin","aa":"helios_skyguard","artillery":"helios_vpm120","helicopter":"helios_vuh90","fighter":"helios_falcon","bomber":"helios_stormwing","patrol":"helios_corsair","destroyer":"helios_trident"},"startUnits":[{"role":"light_tank","count":2},{"role":"rifle","count":4}]},{"id":"ferrum","name":"Ferrum Legion","tagline":"Heavy armour, cheap power and brute force. Slow but hard to stop.","style":"rugged","roles":{"hq":"ferrum_hq","power":"ferrum_power","refinery":"ferrum_refinery","derrick":"ferrum_derrick","barracks":"ferrum_barracks","factory":"ferrum_factory","airfield":"ferrum_airfield","shipyard":"ferrum_shipyard","turret":"ferrum_turret","rifle":"ferrum_conscript","at_infantry":"ferrum_grenadier","harvester":"ferrum_hauler","light_tank":"ferrum_boar","heavy_tank":"ferrum_mammoth","assault_tank":"ferrum_raam","aa":"ferrum_flaktrack","fighter":"ferrum_vulture","bomber":"ferrum_condor","patrol":"ferrum_barracuda","destroyer":"ferrum_leviathan"},"startUnits":[{"role":"light_tank","count":2},{"role":"rifle","count":5}]}],"entities":[{"id":"helios_hq","name":"Command Nexus","faction":"helios","kind":"Building","category":"Structure","armor":"Structure","maxHp":3000,"cost":0,"buildTime":0,"footprint":[4,4],"power":30,"buildRadius":20,"produces":["Structure"],"description":"Headquarters. Builds all structures. Lose every building and army unit and you lose the war."},{"id":"helios_power","name":"Fusion Reactor","faction":"helios","kind":"Building","category":"Structure","armor":"Structure","maxHp":900,"cost":600,"buildTime":8,"footprint":[3,3],"power":100,"buildRadius":10,"description":"Generates 100 electricity."},{"id":"helios_refinery","name":"Oil Refinery","faction":"helios","kind":"Building","category":"Structure","armor":"Structure","maxHp":1500,"cost":1800,"buildTime":12,"footprint":[4,3],"power":-20,"buildRadius":10,"isRefinery":true,"freeUnit":"helios_tanker","requires":["helios_power"],"description":"Oil tankers unload crude here. Comes with one free Oil Tanker."},{"id":"helios_derrick","name":"Oil Derrick","faction":"helios","kind":"Building","category":"Structure","armor":"Structure","maxHp":500,"cost":600,"buildTime":6,"footprint":[2,2],"power":-5,"placement":"OilWell","oilPerSecond":8,"description":"Place on an oil well anywhere on the map. Pumps 8 oil per second."},{"id":"helios_barracks","name":"Training Center","faction":"helios","kind":"Building","category":"Structure","armor":"Structure","maxHp":1000,"cost":500,"buildTime":8,"footprint":[3,3],"power":-15,"buildRadius":10,"produces":["Infantry"],"requires":["helios_power"],"description":"Trains infantry."},{"id":"helios_factory","name":"Vehicle Foundry","faction":"helios","kind":"Building","category":"Structure","armor":"Structure","maxHp":1800,"cost":1800,"buildTime":14,"footprint":[4,4],"power":-30,"buildRadius":10,"produces":["Vehicle"],"requires":["helios_refinery"],"description":"Builds tanks, anti-air and oil tankers."},{"id":"helios_airfield","name":"Airbase","faction":"helios","kind":"Building","category":"Structure","armor":"Structure","maxHp":1400,"cost":1600,"buildTime":14,"footprint":[5,4],"power":-30,"buildRadius":10,"produces":["Aircraft"],"requires":["helios_factory"],"description":"Builds fighters and bombers."},{"id":"helios_shipyard","name":"Naval Yard","faction":"helios","kind":"Building","category":"Structure","armor":"Structure","maxHp":1600,"cost":1500,"buildTime":14,"footprint":[4,4],"power":-25,"buildRadius":10,"placement":"Coast","produces":["Ship"],"requires":["helios_factory"],"description":"Must be built on the coast. Builds warships."},{"id":"helios_turret","name":"C-RAM Point Defense","faction":"helios","kind":"Building","category":"Structure","armor":"Structure","maxHp":1100,"cost":800,"buildTime":10,"footprint":[2,2],"power":-15,"buildRadius":6,"weapon":"PulseCannon","turretTurnRateDeg":160,"requires":["helios_barracks"],"description":"Defensive cannon. Hits ground units and ships."},{"id":"helios_ranger","name":"Ranger","faction":"helios","kind":"Unit","domain":"Land","category":"Infantry","armor":"Infantry","maxHp":70,"speed":2.7,"turnRateDeg":720,"radius":0.35,"cost":130,"buildTime":4,"weapon":"PulseRifle","description":"Basic rifle infantry. Good against infantry."},{"id":"helios_lancer","name":"Lancer Trooper","faction":"helios","kind":"Unit","domain":"Land","category":"Infantry","armor":"Infantry","maxHp":70,"speed":2.5,"turnRateDeg":720,"radius":0.35,"cost":300,"buildTime":6,"weapon":"LancerMissile","description":"Anti-tank missile infantry."},{"id":"helios_tanker","name":"Oil Tanker","faction":"helios","kind":"Unit","domain":"Land","category":"Vehicle","armor":"Heavy","maxHp":600,"speed":4.5,"turnRateDeg":140,"radius":0.95,"cost":1200,"buildTime":10,"harvestCapacity":500,"requires":["helios_refinery"],"description":"Collects crude oil from oil fields and brings it to a refinery.","realLength":21.5,"realWidth":2.6},{"id":"helios_swift","name":"Swift Tank","faction":"helios","kind":"Unit","domain":"Land","category":"Vehicle","armor":"Light","maxHp":260,"speed":6.2,"turnRateDeg":200,"turretTurnRateDeg":300,"radius":0.75,"cost":550,"buildTime":7,"weapon":"RailCannon","description":"Fast light tank.","realLength":9.4,"realWidth":2.7},{"id":"helios_paladin","name":"Paladin MBT","faction":"helios","kind":"Unit","domain":"Land","category":"Vehicle","armor":"Heavy","maxHp":500,"speed":4.6,"turnRateDeg":140,"turretTurnRateDeg":200,"radius":0.95,"cost":850,"buildTime":10,"weapon":"PaladinCannon","description":"Main battle tank.","realLength":9.8,"realWidth":3.7},{"id":"helios_skyguard","name":"Skyguard","faction":"helios","kind":"Unit","domain":"Land","category":"Vehicle","armor":"Light","maxHp":240,"speed":5.2,"turnRateDeg":180,"turretTurnRateDeg":360,"radius":0.8,"cost":700,"buildTime":8,"weapon":"SkyguardMissile","description":"Anti-aircraft missile vehicle. Cannot hit ground targets.","realLength":17.0,"realWidth":3.0},{"id":"helios_vpm120","name":"Longbow Howitzer","faction":"helios","kind":"Unit","domain":"Land","category":"Vehicle","armor":"Light","maxHp":220,"speed":4.5,"turnRateDeg":160,"turretTurnRateDeg":120,"radius":0.9,"cost":900,"buildTime":9,"weapon":"MortarShell","description":"Self-propelled howitzer. Very long range against ground targets and buildings; weak up close.","realLength":9.1,"realWidth":3.9},{"id":"helios_falcon","name":"Falcon Fighter","faction":"helios","kind":"Unit","domain":"Air","category":"Aircraft","armor":"Aircraft","maxHp":180,"speed":14,"turnRateDeg":110,"radius":0.9,"cost":1300,"buildTime":10,"weapon":"FalconMissile","description":"Fast multirole jet. Hunts aircraft and light targets.","realLength":15.1,"realWidth":9.4},{"id":"helios_vuh90","name":"Hornet Gunship","faction":"helios","kind":"Unit","domain":"Air","category":"Aircraft","armor":"Aircraft","maxHp":280,"speed":8,"turnRateDeg":150,"radius":1.1,"cost":1100,"buildTime":10,"weapon":"GunshipRockets","description":"Helicopter gunship. Hovers over the battlefield firing rockets at ground targets.","realLength":17.7,"realWidth":14.6},{"id":"helios_stormwing","name":"Stormwing Bomber","faction":"helios","kind":"Unit","domain":"Air","category":"Aircraft","armor":"Aircraft","maxHp":320,"speed":10,"turnRateDeg":70,"radius":1.3,"cost":1800,"buildTime":14,"weapon":"ClusterBombs","description":"Heavy bomber. Devastating against buildings and ships.","realLength":56.4,"realWidth":48.5},{"id":"helios_corsair","name":"Corsair Frigate","faction":"helios","kind":"Unit","domain":"Sea","category":"Ship","armor":"Ship","maxHp":320,"speed":7,"turnRateDeg":120,"turretTurnRateDeg":300,"radius":1.1,"cost":900,"buildTime":9,"weapon":"NavalAutocannon","description":"Fast escort. Shoots down aircraft.","realLength":136,"realWidth":14},{"id":"helios_trident","name":"Trident Destroyer","faction":"helios","kind":"Unit","domain":"Sea","category":"Ship","armor":"Ship","maxHp":1000,"speed":4.5,"turnRateDeg":60,"turretTurnRateDeg":120,"radius":1.6,"cost":2200,"buildTime":16,"weapon":"NavalGun","description":"Long-range naval artillery. Shells the coast from the sea.","realLength":154,"realWidth":20},{"id":"ferrum_hq","name":"Iron Citadel","faction":"ferrum","kind":"Building","category":"Structure","armor":"Structure","maxHp":3400,"cost":0,"buildTime":0,"footprint":[4,4],"power":30,"buildRadius":20,"produces":["Structure"],"description":"Headquarters. Builds all structures. Lose every building and army unit and you lose the war."},{"id":"ferrum_power","name":"Diesel Power Station","faction":"ferrum","kind":"Building","category":"Structure","armor":"Structure","maxHp":1000,"cost":600,"buildTime":7,"footprint":[3,3],"power":80,"buildRadius":10,"description":"Generates 80 electricity. Cheap and tough."},{"id":"ferrum_refinery","name":"Crude Refinery","faction":"ferrum","kind":"Building","category":"Structure","armor":"Structure","maxHp":1700,"cost":1700,"buildTime":12,"footprint":[4,3],"power":-20,"buildRadius":10,"isRefinery":true,"freeUnit":"ferrum_hauler","requires":["ferrum_power"],"description":"Haulers unload crude here. Comes with one free Crude Hauler."},{"id":"ferrum_derrick","name":"Oil Pump","faction":"ferrum","kind":"Building","category":"Structure","armor":"Structure","maxHp":600,"cost":550,"buildTime":6,"footprint":[2,2],"power":-5,"placement":"OilWell","oilPerSecond":8,"description":"Place on an oil well anywhere on the map. Pumps 8 oil per second."},{"id":"ferrum_barracks","name":"Barracks","faction":"ferrum","kind":"Building","category":"Structure","armor":"Structure","maxHp":1100,"cost":450,"buildTime":8,"footprint":[3,3],"power":-15,"buildRadius":10,"produces":["Infantry"],"requires":["ferrum_power"],"description":"Trains infantry."},{"id":"ferrum_factory","name":"Heavy Works","faction":"ferrum","kind":"Building","category":"Structure","armor":"Structure","maxHp":2000,"cost":1800,"buildTime":14,"footprint":[4,4],"power":-30,"buildRadius":10,"produces":["Vehicle"],"requires":["ferrum_refinery"],"description":"Builds tanks, flak tracks and haulers."},{"id":"ferrum_airfield","name":"Airstrip","faction":"ferrum","kind":"Building","category":"Structure","armor":"Structure","maxHp":1500,"cost":1600,"buildTime":14,"footprint":[5,4],"power":-30,"buildRadius":10,"produces":["Aircraft"],"requires":["ferrum_factory"],"description":"Builds interceptors and bombers."},{"id":"ferrum_shipyard","name":"Dockyard","faction":"ferrum","kind":"Building","category":"Structure","armor":"Structure","maxHp":1700,"cost":1500,"buildTime":14,"footprint":[4,4],"power":-25,"buildRadius":10,"placement":"Coast","produces":["Ship"],"requires":["ferrum_factory"],"description":"Must be built on the coast. Builds warships."},{"id":"ferrum_turret","name":"Bastion Gun","faction":"ferrum","kind":"Building","category":"Structure","armor":"Structure","maxHp":1300,"cost":850,"buildTime":10,"footprint":[2,2],"power":-15,"buildRadius":6,"weapon":"BastionGun","turretTurnRateDeg":120,"requires":["ferrum_barracks"],"description":"Heavy defensive gun. Hits ground units and ships."},{"id":"ferrum_conscript","name":"Conscript","faction":"ferrum","kind":"Unit","domain":"Land","category":"Infantry","armor":"Infantry","maxHp":65,"speed":2.6,"turnRateDeg":720,"radius":0.35,"cost":120,"buildTime":3,"weapon":"AssaultRifle","description":"Cheap rifle infantry, trained fast."},{"id":"ferrum_grenadier","name":"Grenadier","faction":"ferrum","kind":"Unit","domain":"Land","category":"Infantry","armor":"Infantry","maxHp":80,"speed":2.4,"turnRateDeg":720,"radius":0.35,"cost":250,"buildTime":6,"weapon":"RpgLauncher","description":"Anti-tank rocket infantry."},{"id":"ferrum_hauler","name":"Crude Hauler","faction":"ferrum","kind":"Unit","domain":"Land","category":"Vehicle","armor":"Heavy","maxHp":700,"speed":4.2,"turnRateDeg":130,"radius":1.0,"cost":1100,"buildTime":10,"harvestCapacity":500,"requires":["ferrum_refinery"],"description":"Collects crude oil from oil fields and brings it to a refinery.","realLength":7.6,"realWidth":2.5},{"id":"ferrum_boar","name":"Boar Assault Carrier","faction":"ferrum","kind":"Unit","domain":"Land","category":"Vehicle","armor":"Light","maxHp":300,"speed":5.6,"turnRateDeg":180,"turretTurnRateDeg":260,"radius":0.8,"cost":550,"buildTime":7,"weapon":"BoarCannon","description":"Rugged wheeled assault carrier with an autocannon. Fast and cheap.","realLength":7.65,"realWidth":2.9},{"id":"ferrum_mammoth","name":"Mammoth Tank","faction":"ferrum","kind":"Unit","domain":"Land","category":"Vehicle","armor":"Heavy","maxHp":600,"speed":3.6,"turnRateDeg":110,"turretTurnRateDeg":150,"radius":1.1,"cost":1250,"buildTime":12,"weapon":"TwinCannon","description":"Heavy main battle tank. Slow and very tough.","realLength":9.6,"realWidth":3.8},{"id":"ferrum_raam","name":"Ram Assault Tank","faction":"ferrum","kind":"Unit","domain":"Land","category":"Vehicle","armor":"Heavy","maxHp":750,"speed":3.2,"turnRateDeg":100,"turretTurnRateDeg":130,"radius":1.15,"cost":1500,"buildTime":14,"weapon":"SiegeCannon","description":"Ferrum's heaviest tank. Slow, very tough, hits hard.","realLength":9.65,"realWidth":3.6},{"id":"ferrum_flaktrack","name":"Flak Track","faction":"ferrum","kind":"Unit","domain":"Land","category":"Vehicle","armor":"Light","maxHp":280,"speed":4.8,"turnRateDeg":170,"turretTurnRateDeg":300,"radius":0.85,"cost":650,"buildTime":8,"weapon":"FlakGun","description":"Anti-aircraft flak gun. Cannot hit ground targets.","realLength":6.5,"realWidth":3.1},{"id":"ferrum_vulture","name":"Vulture Interceptor","faction":"ferrum","kind":"Unit","domain":"Air","category":"Aircraft","armor":"Aircraft","maxHp":200,"speed":13,"turnRateDeg":100,"radius":0.95,"cost":1200,"buildTime":10,"weapon":"VultureCannon","description":"Gun-armed interceptor. Shreds aircraft and infantry.","realLength":14.5,"realWidth":7.2},{"id":"ferrum_condor","name":"Condor Heavy Bomber","faction":"ferrum","kind":"Unit","domain":"Air","category":"Aircraft","armor":"Aircraft","maxHp":380,"speed":9,"turnRateDeg":60,"radius":1.5,"cost":1900,"buildTime":15,"weapon":"HeavyBombs","description":"Slow, armoured heavy bomber with huge payload.","realLength":50,"realWidth":46},{"id":"ferrum_barracuda","name":"Barracuda Frigate","faction":"ferrum","kind":"Unit","domain":"Sea","category":"Ship","armor":"Ship","maxHp":360,"speed":6.5,"turnRateDeg":110,"turretTurnRateDeg":280,"radius":1.15,"cost":800,"buildTime":9,"weapon":"GunboatCannon","description":"Armoured frigate. Shoots down aircraft.","realLength":82,"realWidth":9},{"id":"ferrum_leviathan","name":"Leviathan Battleship","faction":"ferrum","kind":"Unit","domain":"Sea","category":"Ship","armor":"Ship","maxHp":1200,"speed":3.8,"turnRateDeg":50,"turretTurnRateDeg":90,"radius":1.8,"cost":2800,"buildTime":20,"weapon":"BattleshipGun","description":"Massive battleship with the longest guns in the war.","realLength":252,"realWidth":28.5}]}/*RULES_JSON_END*/</script>
+<script>
+const MARK = ['/*RULES_JSON_' + 'START*/', '/*RULES_JSON_' + 'END*/'];
+const R = JSON.parse(document.getElementById('rules').textContent.replace(MARK[0], '').replace(MARK[1], ''));
+const E = R.entities, byId = Object.fromEntries(E.map(e => [e.id, e]));
+const W = Object.fromEntries(Object.entries(R.weapons).map(([k, w]) => [k, {name: k, ...w}]));
+const V = Object.assign({enabled: true, xpPerCost: 1, thresholds: [1, 2.5, 5], minCost: 300, names: ['Rookie','Veteran','Elite','Heroic'],
+  damage: [1,1.15,1.3,1.5], damageTaken: [1,.9,.8,.7], reload: [1,.95,.9,.8], repair: [0,0,.005,.015]}, R.veterancy || {});
+const F = Object.fromEntries(R.factions.map(f => [f.id, f]));
+const CATS = ['All','Infantry','Vehicle','Aircraft','Ship','Structure'];
+const $ = s => document.querySelector(s), el = (t, a = {}, h = '') => Object.assign(document.createElement(t), a, h ? {innerHTML: h} : {});
+const pic = id => `media/units/${id}.png`;
+const imgTag = (id, cls = '') => `<img src="${pic(id)}" alt="" class="${cls}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'ph',textContent:'◆'}))">`;
+const fmt = (n, d = 0) => Number(n).toLocaleString('en-US', {maximumFractionDigits: d, minimumFractionDigits: d});
+const weap = e => e.weapon ? W[e.weapon] : null;
+const dps = e => { const w = weap(e); return w ? w.damage / w.cooldown : 0; };
+const domain = e => e.kind === 'Building' ? 'Ground' : ({Air: 'Air', Sea: 'Sea'}[e.domain] || 'Ground');
+const canHit = (w, t) => w && (w.targets || ['Ground']).map(s => s.toLowerCase()).includes(t.kind === 'Building' ? 'ground' : domain(t).toLowerCase());
+const mult = (armor, type) => (R.armorTable[armor] || {})[type] ?? 1;
+const rankIdx = (a, r) => a[Math.min(r, a.length - 1)];
+
+/* ------------------------------------------------ nav */
+function show(p) {
+  document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.p === p));
+  document.querySelectorAll('section.page').forEach(s => s.classList.toggle('on', s.id === 'p-' + p));
+  history.replaceState(null, '', '#' + p);
+}
+document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => show(b.dataset.p));
+if (location.hash && $('#p-' + location.hash.slice(1))) show(location.hash.slice(1));
+
+/* ------------------------------------------------ hero chips */
+const units = E.filter(e => e.kind !== 'Building');
+$('#heroChips').innerHTML = [
+  ['Factions', R.factions.length], ['Units', units.length], ['Structures', E.length - units.length],
+  ['Weapons', Object.keys(W).length], ['Veterancy ranks', V.names.length]
+].map(([k, v]) => `<span class="chip">${k} <b>${v}</b></span>`).join('');
+
+/* ------------------------------------------------ unit cards */
+let fac = 'helios', cat = 'All';
+const maxOf = f => Math.max(...E.filter(e => e.kind !== 'Building').map(f));
+const MAX = {hp: Math.max(...E.map(e => e.maxHp)), dps: maxOf(dps), range: Math.max(...Object.values(W).map(w => w.range)), speed: maxOf(e => e.speed || 0)};
+function segs(host, items, get, set, cls) {
+  host.innerHTML = '';
+  items.forEach(([v, label]) => {
+    const b = el('button', {textContent: label, className: (get() === v ? 'on ' : '') + (cls ? cls(v) : '')});
+    b.onclick = () => { set(v); segs(host, items, get, set, cls); };
+    host.append(b);
+  });
+}
+function bar(label, v, max, txt) {
+  return `<div class="bar">${label}<i><b style="width:${Math.max(2, Math.min(100, v / max * 100))}%"></b></i><span>${txt}</span></div>`;
+}
+function renderGrid() {
+  const g = $('#grid'); g.innerHTML = '';
+  E.filter(e => e.faction === fac && (cat === 'All' || e.category === cat)).forEach(e => {
+    const w = weap(e);
+    const c = el('div', {className: 'card ' + e.faction});
+    c.innerHTML = `<div class="pic">${imgTag(e.id)}</div><span class="tag">${e.category}</span><span class="cost">${e.cost ? '◉ ' + fmt(e.cost) : 'HQ'}</span>
+      <h3>${e.name}</h3><div class="sub">${e.armor} armor${w ? ' · ' + w.damageType : ''}${e.power ? ' · ' + (e.power > 0 ? '+' : '') + e.power + ' power' : ''}</div>
+      <div class="bars">${bar('HP', e.maxHp, MAX.hp, fmt(e.maxHp))}${w ? bar('DPS', dps(e), MAX.dps, fmt(dps(e), 1)) + bar('RNG', w.range, MAX.range, fmt(w.range, 1)) : ''}${e.speed ? bar('SPD', e.speed, MAX.speed, fmt(e.speed, 1)) : ''}</div>`;
+    c.onclick = () => openDrawer(e.id);
+    g.append(c);
+  });
+}
+segs($('#facSeg'), R.factions.map(f => [f.id, f.name]), () => fac, v => { fac = v; renderGrid(); }, v => v);
+segs($('#catSeg'), CATS.map(c => [c, c]), () => cat, v => { cat = v; renderGrid(); });
+renderGrid();
+
+function producerOf(e) { return E.find(b => b.faction === e.faction && (b.produces || []).includes(e.category)); }
+function openDrawer(id) {
+  const e = byId[id], w = weap(e), fct = F[e.faction];
+  const vs = Object.keys(R.armorTable).map(a => `<tr><td>${a}</td><td>${fmt(mult(a, w?.damageType), 2)}×</td><td>${fmt(dps(e) * mult(a, w?.damageType), 1)}</td></tr>`).join('');
+  const prod = e.kind === 'Building' ? null : producerOf(e);
+  const unlocks = E.filter(x => (x.requires || []).includes(e.id));
+  $('#drawerBody').innerHTML = `<button class="close" onclick="closeDrawer()">×</button>
+    <div class="eyebrow" style="color:${e.faction === 'helios' ? 'var(--helios)' : 'var(--ferrum)'}">${fct.name} · ${e.category}</div>
+    <div class="hero-pic">${imgTag(e.id)}</div><h3>${e.name}</h3><p class="desc">${e.description || ''}</p>
+    <div class="kv">
+      <div><small>Cost</small><b>${e.cost ? fmt(e.cost) + ' oil' : 'Starting HQ'}</b></div>
+      <div><small>Build time</small><b>${fmt(e.buildTime || 0, 0)} s</b></div>
+      <div><small>Health</small><b>${fmt(e.maxHp)}</b></div>
+      <div><small>Armor</small><b>${e.armor}</b></div>
+      ${e.speed ? `<div><small>Speed</small><b>${fmt(e.speed, 1)} cells/s</b></div>` : ''}
+      ${e.realLength ? `<div><small>Real size</small><b>${fmt(e.realLength, 1)} × ${fmt(e.realWidth || 0, 1)} m</b></div>` : ''}
+      ${e.footprint && e.kind === 'Building' ? `<div><small>Footprint</small><b>${e.footprint[0]} × ${e.footprint[1]} cells</b></div>` : ''}
+      ${e.power ? `<div><small>Power</small><b>${e.power > 0 ? '+' : ''}${e.power}</b></div>` : ''}
+      ${e.oilPerSecond ? `<div><small>Pumps</small><b>${e.oilPerSecond} oil/s</b></div>` : ''}
+      ${e.harvestCapacity ? `<div><small>Cargo</small><b>${e.harvestCapacity} oil</b></div>` : ''}
+    </div>
+    ${w ? `<div class="eyebrow">Weapon</div><div class="kv">
+      <div><small>Damage</small><b>${w.damage} ${w.damageType}</b></div><div><small>Reload</small><b>${w.cooldown} s</b></div>
+      <div><small>Range</small><b>${w.range} cells</b></div><div><small>Targets</small><b>${(w.targets || ['Ground']).join(' · ')}</b></div></div>
+      <table><tr><th>Versus</th><th>Multiplier</th><th>DPS</th></tr>${vs}</table>` : ''}
+    <div style="margin-top:18px">
+      ${prod ? `<div class="eyebrow">Trained at</div><span class="linkchip" onclick="openDrawer('${prod.id}')">${prod.name}</span>` : ''}
+      ${(e.requires || []).length ? `<div class="eyebrow" style="margin-top:12px">Requires</div>${e.requires.map(r => `<span class="linkchip" onclick="openDrawer('${r}')">${byId[r].name}</span>`).join('')}` : ''}
+      ${unlocks.length ? `<div class="eyebrow" style="margin-top:12px">Unlocks</div>${unlocks.map(r => `<span class="linkchip" onclick="openDrawer('${r.id}')">${r.name}</span>`).join('')}` : ''}
+      ${(e.produces || []).length ? `<div class="eyebrow" style="margin-top:12px">Produces</div>${E.filter(x => x.faction === e.faction && x.kind !== 'Building' && e.produces.includes(x.category)).map(r => `<span class="linkchip" onclick="openDrawer('${r.id}')">${r.name}</span>`).join('') || e.produces.join(', ')}` : ''}
+    </div>`;
+  $('#drawer').classList.add('on');
+}
+function closeDrawer() { $('#drawer').classList.remove('on'); }
+addEventListener('keydown', ev => ev.key === 'Escape' && closeDrawer());
+
+/* ------------------------------------------------ calculator */
+const armed = E.filter(e => e.weapon);
+function fillSelect(s, list, val) {
+  s.innerHTML = R.factions.map(f => `<optgroup label="${f.name}">${list.filter(e => e.faction === f.id).map(e => `<option value="${e.id}">${e.name}</option>`).join('')}</optgroup>`).join('');
+  s.value = val;
+}
+const calc = {atk: 'helios_paladin', def: 'ferrum_mammoth', ar: 0, dr: 0, angle: 'front'};
+fillSelect($('#atk'), armed, calc.atk); fillSelect($('#def'), E, calc.def);
+$('#atk').onchange = ev => { calc.atk = ev.target.value; renderCalc(); };
+$('#def').onchange = ev => { calc.def = ev.target.value; renderCalc(); };
+function rankButtons(host, key) {
+  host.innerHTML = '';
+  V.names.forEach((n, i) => { const b = el('button', {textContent: n, className: calc[key] === i ? 'on' : ''}); b.onclick = () => { calc[key] = i; rankButtons(host, key); renderCalc(); }; host.append(b); });
+}
+rankButtons($('#atkRank'), 'ar'); rankButtons($('#defRank'), 'dr');
+function who(e) { return `${imgTag(e.id)}<div><h4>${e.name}</h4><small>${F[e.faction].name} · ${e.armor} · ${fmt(e.maxHp)} HP</small></div>`; }
+function facingMul(t) {
+  const f = R.armorFacing || {}; if (!f.enabled || t.kind === 'Building' || !['Vehicle', 'Ship'].includes(t.category)) return 1;
+  return calc.angle === 'rear' ? f.rear : calc.angle === 'side' ? f.side : 1;
+}
+function renderDial(t) {
+  const has = !!facingMul(t) && t.kind !== 'Building' && ['Vehicle', 'Ship'].includes(t.category) && (R.armorFacing || {}).enabled;
+  const arc = (a0, a1, r0, r1) => { const p = (a, r) => [Math.sin(a) * r, -Math.cos(a) * r];
+    const [x0, y0] = p(a0, r1), [x1, y1] = p(a1, r1), [x2, y2] = p(a1, r0), [x3, y3] = p(a0, r0), lg = a1 - a0 > Math.PI ? 1 : 0;
+    return `M${x0},${y0} A${r1},${r1} 0 ${lg} 1 ${x1},${y1} L${x2},${y2} A${r0},${r0} 0 ${lg} 0 ${x3},${y3}Z`; };
+  const P = Math.PI, segsD = [['front', -P / 3, P / 3], ['side', P / 3, 2 * P / 3], ['rear', 2 * P / 3, 4 * P / 3], ['side', 4 * P / 3, 5 * P / 3]];
+  $('#dial').innerHTML = segsD.map(([k, a0, a1]) => `<path class="seg-a" data-k="${k}" d="${arc(a0, a1, 48, 96)}" fill="${!has ? '#151c16' : calc.angle === k ? '#f5c457' : '#1c2619'}" stroke="#080b09" stroke-width="3"/>`).join('')
+    + `<g fill="${has ? '#eef0e3' : '#3a4535'}"><rect x="-17" y="-34" width="34" height="68" rx="5"/><rect x="-6" y="-58" width="12" height="40" rx="3"/></g>`
+    + `<text y="-72" text-anchor="middle" fill="#080b09" font-family="Rajdhani" font-weight="700" font-size="14">FRONT</text>`
+    + `<text y="80" text-anchor="middle" fill="${calc.angle === 'rear' && has ? '#080b09' : '#a6ae9c'}" font-family="Rajdhani" font-weight="700" font-size="14">REAR ×${(R.armorFacing || {}).rear || 1}</text>`;
+  $('#dial').querySelectorAll('path').forEach(p => p.onclick = () => { if (has) { calc.angle = p.dataset.k; renderCalc(); } });
+}
+function renderCalc() {
+  const a = byId[calc.atk], t = byId[calc.def], w = weap(a);
+  $('#atkWho').innerHTML = who(a); $('#defWho').innerHTML = who(t); renderDial(t);
+  if (!canHit(w, t)) { $('#verdict').innerHTML = `<div class="nohit">${a.name} can't target ${domain(t) === 'Air' ? 'aircraft' : domain(t) === 'Sea' ? 'ships' : 'ground targets'}.<br><small style="color:var(--muted);font-size:14px">Its ${w.name} hits ${(w.targets || []).join(' and ')}.</small></div>`; return; }
+  const m = mult(t.armor, w.damageType), fm = facingMul(t);
+  const vd = V.enabled ? rankIdx(V.damage, calc.ar) * rankIdx(V.damageTaken, calc.dr) : 1;
+  const per = w.damage * m * fm * vd;
+  const reload = w.cooldown * (V.enabled ? rankIdx(V.reload, calc.ar) : 1);
+  const shots = per > 0 ? Math.ceil(t.maxHp / per - 1e-9) : Infinity;
+  const ttk = shots === Infinity ? Infinity : (shots - 1) * reload;
+  $('#verdict').innerHTML = shots === Infinity
+    ? `<div class="nohit">No effect.<br><small style="color:var(--muted);font-size:14px">${w.damageType} does ×${m} to ${t.armor} armor.</small></div>`
+    : `<div class="big">${shots}</div><div class="lbl">shots to destroy</div><div style="height:14px"></div>
+      <div class="row"><span>Time to kill</span><b>${fmt(ttk, 1)} s</b></div>
+      <div class="row"><span>Damage per shot</span><b>${fmt(per, 1)}</b></div>
+      <div class="row"><span>Damage per second</span><b>${fmt(per / reload, 1)}</b></div>
+      <div class="row"><span>${w.damageType} vs ${t.armor}</span><b>×${fmt(m, 2)}</b></div>
+      ${fm !== 1 ? `<div class="row"><span>${calc.angle[0].toUpperCase() + calc.angle.slice(1)} hit</span><b>×${fm}</b></div>` : ''}
+      ${vd !== 1 ? `<div class="row"><span>Veterancy</span><b>×${fmt(vd, 2)}</b></div>` : ''}`;
+}
+renderCalc();
+
+/* ------------------------------------------------ veterancy */
+function chevrons(rank, size = 56) {
+  if (!rank) return `<svg viewBox="-30 -30 60 60" width="${size}" height="${size}"><circle r="9" fill="none" stroke="#3a4535" stroke-width="3"/></svg>`;
+  const n = Math.min(rank, 2), col = rank >= 3 ? '#ffe98c' : '#f5c457'; let s = '';
+  for (let i = 0; i < n; i++) { const y = -6 + i * 11 + (rank >= 3 ? 8 : 0) - (n - 1) * 5; s += `<polyline points="-18,${y} 0,${y + 10} 18,${y}" fill="none" stroke="${col}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>`; }
+  if (rank >= 3) { const pts = [...Array(10)].map((_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 6 : 13; return `${Math.cos(a) * r},${Math.sin(a) * r - 18}`; }).join(' '); s += `<polygon points="${pts}" fill="${col}"/>`; }
+  return `<svg viewBox="-30 -32 60 60" width="${size}" height="${size}">${s}</svg>`;
+}
+const pct = v => v === 1 ? '—' : (v > 1 ? '+' : '−') + fmt(Math.abs(v - 1) * 100) + '%';
+$('#vgrid').innerHTML = V.names.map((n, i) => `<div class="vcard">${chevrons(i)}<h4 style="color:${i ? 'var(--gold)' : 'var(--muted)'}">${n}</h4>
+  <div class="stat"><span>Damage</span><b class="${i ? 'up' : ''}">${pct(rankIdx(V.damage, i))}</b></div>
+  <div class="stat"><span>Damage taken</span><b class="${i ? 'up' : ''}">${pct(rankIdx(V.damageTaken, i))}</b></div>
+  <div class="stat"><span>Reload time</span><b class="${rankIdx(V.reload, i) < 1 ? 'up' : ''}">${pct(rankIdx(V.reload, i))}</b></div>
+  <div class="stat"><span>Self-repair</span><b class="${rankIdx(V.repair, i) ? 'up' : ''}">${rankIdx(V.repair, i) ? fmt(rankIdx(V.repair, i) * 100, 1) + '%/s' : '—'}</b></div>
+  <div class="stat"><span>Promotion at</span><b>${i ? V.thresholds[i - 1] + '× cost' : 'start'}</b></div></div>`).join('');
+fillSelect($('#xpUnit'), units.filter(e => e.weapon), 'helios_paladin');
+fillSelect($('#xpVictim'), E.filter(e => e.cost > 0 || e.kind === 'Building'), 'ferrum_conscript');
+function renderXp() {
+  const u = byId[$('#xpUnit').value], v = byId[$('#xpVictim').value];
+  const base = Math.max(u.cost, V.minCost), val = (v.cost > 0 ? v.cost : V.minCost * 3) * V.xpPerCost;
+  const need = V.thresholds.map(t => t * base), max = need[need.length - 1];
+  const rows = need.map((x, i) => `<div class="row" style="display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:9px 0"><span>${chevrons(i + 1, 26)} ${V.names[i + 1]}</span><b class="head" style="font-size:19px">${fmt(x)} XP · ${Math.ceil(x / val)} kills</b></div>`).join('');
+  $('#xpOut').innerHTML = `<div class="head" style="font-size:24px">${u.name} <span style="color:var(--muted);font-size:16px">vs ${v.name} (${fmt(val)} XP each)</span></div>
+    <div class="track"><div class="rail"></div>${need.map((x, i) => `<div class="mark" style="left:${x / max * 100}%">${V.names[i + 1]}</div>`).join('')}</div>${rows}`;
+}
+$('#xpUnit').onchange = $('#xpVictim').onchange = renderXp; renderXp();
+
+/* ------------------------------------------------ tech tree */
+let treeFac = 'helios';
+segs($('#treeSeg'), R.factions.map(f => [f.id, f.name]), () => treeFac, v => { treeFac = v; renderTree(); }, v => v);
+function renderTree() {
+  const bs = E.filter(e => e.faction === treeFac && e.kind === 'Building');
+  const depth = {}; const d = id => depth[id] ??= ((byId[id].requires || []).length ? 1 + Math.max(...byId[id].requires.map(d)) : (byId[id].produces || []).includes('Structure') ? 0 : 1);
+  bs.forEach(b => d(b.id));
+  const cols = {}; bs.forEach(b => (cols[depth[b.id]] ??= []).push(b));
+  const NW = 190, NH = 46, GX = 70, GY = 18, pad = 24;
+  const pos = {}; let H = 0;
+  Object.entries(cols).forEach(([c, list]) => list.forEach((b, i) => {
+    const kids = E.filter(x => x.faction === treeFac && x.kind !== 'Building' && (b.produces || []).includes(x.category));
+    const y = pad + (list.slice(0, i).reduce((s, o) => s + NH + GY + E.filter(x => x.faction === treeFac && x.kind !== 'Building' && (o.produces || []).includes(x.category)).length * 26, 0));
+    pos[b.id] = {x: pad + c * (NW + GX), y, kids}; H = Math.max(H, y + NH + kids.length * 26 + pad);
+  }));
+  const Wd = pad * 2 + (Math.max(...Object.keys(cols).map(Number)) + 1) * (NW + GX) - GX;
+  let links = '', nodes = '';
+  bs.forEach(b => (b.requires || []).forEach(r => { const a = pos[r], z = pos[b.id]; if (!a) return;
+    links += `<path data-from="${r}" data-to="${b.id}" d="M${a.x + NW},${a.y + NH / 2} C${a.x + NW + GX / 2},${a.y + NH / 2} ${z.x - GX / 2},${z.y + NH / 2} ${z.x},${z.y + NH / 2}"/>`; }));
+  bs.forEach(b => { const p = pos[b.id];
+    nodes += `<g class="node" data-id="${b.id}" transform="translate(${p.x},${p.y})" style="cursor:pointer"><rect width="${NW}" height="${NH}"/>
+      <image href="${pic(b.id)}" x="4" y="3" width="40" height="40"/><text x="50" y="21">${b.name}</text><text class="c" x="50" y="37">${b.cost ? fmt(b.cost) + ' oil' : 'Headquarters'}${b.power ? ' · ' + (b.power > 0 ? '+' : '') + b.power + ' ⚡' : ''}</text>
+      ${p.kids.map((k, i) => `<g transform="translate(14,${NH + 6 + i * 26})" onclick="event.stopPropagation();openDrawer('${k.id}')"><image href="${pic(k.id)}" x="0" y="-2" width="24" height="24"/><text x="30" y="15" style="font-size:13px;fill:#a6ae9c">${k.name}</text></g>`).join('')}</g>`; });
+  $('#tree').innerHTML = `<svg width="${Wd}" height="${H}">${links}${nodes}</svg>`;
+  const anc = id => [id, ...(byId[id].requires || []).flatMap(anc)];
+  $('#tree').querySelectorAll('.node').forEach(n => {
+    n.onmouseenter = () => { const a = new Set(anc(n.dataset.id)); $('#tree').querySelectorAll('.node').forEach(m => m.classList.toggle('hl', a.has(m.dataset.id))); $('#tree').querySelectorAll('path').forEach(p => p.classList.toggle('hl', a.has(p.dataset.to) && a.has(p.dataset.from))); };
+    n.onmouseleave = () => $('#tree').querySelectorAll('.hl').forEach(x => x.classList.remove('hl'));
+    n.onclick = () => openDrawer(n.dataset.id);
+  });
+}
+renderTree();
+
+/* ------------------------------------------------ armor matrix */
+const types = [...new Set(Object.values(R.armorTable).flatMap(Object.keys))];
+const heat = v => v === 0 ? '#1a1414' : `hsl(${Math.min(120, v * 70)} ${40 + Math.min(v, 1.6) * 20}% ${16 + Math.min(v, 1.7) * 14}%)`;
+$('#matrix').innerHTML = `<tr><th>Armor \\ Weapon</th>${types.map(t => `<th>${t}</th>`).join('')}</tr>` + Object.entries(R.armorTable).map(([a, row]) =>
+  `<tr><td class="head" style="font-size:18px">${a}</td>${types.map(t => { const v = row[t] ?? 1; return `<td style="background:${heat(v)}" title="${t} vs ${a}: ×${v}">${v === 0 ? '✕' : '×' + v}</td>`; }).join('')}</tr>`).join('');
+$('#sideMul').textContent = (R.armorFacing || {}).side ?? 1; $('#rearMul').textContent = (R.armorFacing || {}).rear ?? 1;
+$('#yr').textContent = new Date().getFullYear();
+</script>
+</body>
+</html>

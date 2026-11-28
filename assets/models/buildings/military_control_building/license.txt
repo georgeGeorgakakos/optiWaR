@@ -1,0 +1,5 @@
+Model: Military Control Building - Game Ready
+Author: 3RDimens (https://sketchfab.com/3RDimens)
+Source: https://sketchfab.com/3d-models/military-control-building-game-ready-2bff5075256e4370b93ad58237567008
+License: CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+Changes: renamed file; node names adjusted for turret/rotor detection where needed.

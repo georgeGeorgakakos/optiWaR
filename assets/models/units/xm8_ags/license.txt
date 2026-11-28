@@ -1,0 +1,5 @@
+Model: XM8 Tank [AGS] Armored Gun System
+Author: Muhamad Mirza Arrafi (https://sketchfab.com/nazidefenseforceofficial)
+Source: https://sketchfab.com/3d-models/xm8-tank-ags-armored-gun-system-1d59e6bf19344817bd29d8348a0590ed
+License: CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+Changes: renamed file; node names adjusted for turret/rotor detection.

@@ -1,0 +1,5 @@
+Model: Tres Xemeneies
+Author: novusod (https://sketchfab.com/novusod)
+Source: https://sketchfab.com/3d-models/tres-xemeneies-bb89e193d1644f909c09effeef2e469d
+License: CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+Changes: renamed file; node names adjusted for turret/rotor detection where needed.

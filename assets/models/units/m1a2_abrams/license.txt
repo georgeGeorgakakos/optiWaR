@@ -1,0 +1,5 @@
+Model: General Dynamics M1A2 Abrams Main Battle Tank
+Author: Muhamad Mirza Arrafi (https://sketchfab.com/nazidefenseforceofficial)
+Source: https://sketchfab.com/3d-models/general-dynamics-m1a2-abrams-main-battle-tank-10a16c96ca8b4ebc855915f5d5202046
+License: CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+Changes: renamed file; node names adjusted for turret/rotor detection where needed.

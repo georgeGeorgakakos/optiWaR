@@ -1,0 +1,13 @@
+Used in optiWaR: static variants of government_hq, factory_6, factory_7, tank_factory, barracks, airfield, shipyard.
+
+WW2 RTS & SLG Production Buildings Pack
+Creator / attribution: Winyunq
+License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+
+You may use, modify and redistribute these assets, including commercially,
+under CC BY 4.0. Give appropriate credit to Winyunq, link to the license,
+and indicate modifications. Do not imply endorsement by the creator.
+This attribution license is not a public-domain dedication.
+
+Suggested credit: WW2 RTS & SLG Production Buildings Pack by Winyunq, CC BY 4.0.

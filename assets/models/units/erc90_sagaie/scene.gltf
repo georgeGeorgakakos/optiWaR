@@ -1,0 +1,364 @@
+{
+  "accessors": [
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 18410,
+      "max": [
+        1073.44677734375,
+        304.3791809082031,
+        706.9439697265625
+      ],
+      "min": [
+        -564.6635131835938,
+        -304.3790588378906,
+        -4.8312835693359375
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "byteOffset": 220920,
+      "componentType": 5126,
+      "count": 18410,
+      "max": [
+        0.943691074848175,
+        0.9434379935264587,
+        0.9432750940322876
+      ],
+      "min": [
+        -0.00010789185762405396,
+        -0.00011448563600424677,
+        -0.003967094235122204
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 18410,
+      "max": [
+        0.9971007704734802,
+        1.999053955078125
+      ],
+      "min": [
+        0.0009765923023223877,
+        1.0009765625
+      ],
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 1,
+      "byteOffset": 147280,
+      "componentType": 5126,
+      "count": 18410,
+      "max": [
+        309.0599670410156,
+        571.1096801757813
+      ],
+      "min": [
+        -299.8326721191406,
+        -1064.9794921875
+      ],
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 1,
+      "byteOffset": 294560,
+      "componentType": 5126,
+      "count": 18410,
+      "max": [
+        1065.9794921875,
+        310.0599670410156
+      ],
+      "min": [
+        -570.1096801757813,
+        -298.8326721191406
+      ],
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 1,
+      "byteOffset": 441840,
+      "componentType": 5126,
+      "count": 18410,
+      "max": [
+        1065.9794921875,
+        310.0599670410156
+      ],
+      "min": [
+        -570.1096801757813,
+        -298.8326721191406
+      ],
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 1,
+      "byteOffset": 589120,
+      "componentType": 5126,
+      "count": 18410,
+      "max": [
+        1.0019313097000122,
+        2.001434803009033
+      ],
+      "min": [
+        -1.0013453960418701,
+        -0.0016628503799438477
+      ],
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 1,
+      "byteOffset": 736400,
+      "componentType": 5126,
+      "count": 18410,
+      "max": [
+        0.0,
+        1.0
+      ],
+      "min": [
+        0.0,
+        1.0
+      ],
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 1,
+      "byteOffset": 883680,
+      "componentType": 5126,
+      "count": 18410,
+      "max": [
+        0.999984622001648,
+        1.9999884366989136
+      ],
+      "min": [
+        -0.999984622001648,
+        1.1563301086425781e-05
+      ],
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 1,
+      "byteOffset": 1030960,
+      "componentType": 5126,
+      "count": 18410,
+      "max": [
+        0.0,
+        1.0
+      ],
+      "min": [
+        0.0,
+        1.0
+      ],
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 0,
+      "componentType": 5125,
+      "count": 18411,
+      "type": "SCALAR"
+    }
+  ],
+  "asset": {
+    "extras": {
+      "author": "42manako (https://sketchfab.com/42manako)",
+      "license": "CC-BY-NC-4.0 (http://creativecommons.org/licenses/by-nc/4.0/)",
+      "source": "https://sketchfab.com/3d-models/erc-90-sagaie-france-7a72e1f65dd249a582e3e784bce53863",
+      "title": "ERC-90 Sagaie (France)"
+    },
+    "generator": "Sketchfab-0.20.0",
+    "version": "2.0"
+  },
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteLength": 73644,
+      "name": "floatBufferViews",
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 1178240,
+      "byteOffset": 73644,
+      "byteStride": 8,
+      "name": "floatBufferViews",
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 441840,
+      "byteOffset": 1251884,
+      "byteStride": 12,
+      "name": "floatBufferViews",
+      "target": 34962
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 1693724,
+      "uri": "scene.bin"
+    }
+  ],
+  "extensionsUsed": [
+    "KHR_materials_specular"
+  ],
+  "images": [
+    {
+      "uri": "textures/mat_28_baseColor.png"
+    }
+  ],
+  "materials": [
+    {
+      "doubleSided": true,
+      "extensions": {
+        "KHR_materials_specular": {
+          "specularColorFactor": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "specularFactor": 0.0
+        }
+      },
+      "name": "mat_28",
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 0
+        },
+        "metallicFactor": 0.0,
+        "roughnessFactor": 0.8211145618000169
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "name": "mesh_279_mat_28_0",
+      "primitives": [
+        {
+          "attributes": {
+            "NORMAL": 1,
+            "POSITION": 0,
+            "TEXCOORD_0": 2,
+            "TEXCOORD_1": 3,
+            "TEXCOORD_2": 4,
+            "TEXCOORD_3": 5,
+            "TEXCOORD_4": 6,
+            "TEXCOORD_5": 7,
+            "TEXCOORD_6": 8,
+            "TEXCOORD_7": 9
+          },
+          "indices": 10,
+          "material": 0,
+          "mode": 4
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "children": [
+        1
+      ],
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        2.220446049250313e-16,
+        -1.0,
+        0.0,
+        0.0,
+        1.0,
+        2.220446049250313e-16,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "name": "Sketchfab_model"
+    },
+    {
+      "children": [
+        2
+      ],
+      "matrix": [
+        0.009999999776482582,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.009999999776482582,
+        0.0,
+        0.0,
+        -0.009999999776482582,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "name": "erc-90_sagaie.fbx"
+    },
+    {
+      "children": [
+        3
+      ],
+      "name": "RootNode"
+    },
+    {
+      "children": [
+        4
+      ],
+      "matrix": [
+        5.000000953673936,
+        -1.9470722579305496e-06,
+        -2.646978465040668e-22,
+        -0.0,
+        -3.1721833558638105e-13,
+        -8.146035545528711e-07,
+        5.000000953674249,
+        -0.0,
+        1.9470722579305233e-06,
+        5.0000009536738705,
+        8.146035545528711e-07,
+        -0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "name": "mesh_279"
+    },
+    {
+      "mesh": 0,
+      "name": "mesh_279_mat_28_0"
+    }
+  ],
+  "samplers": [
+    {
+      "magFilter": 9729,
+      "minFilter": 9987,
+      "wrapS": 10497,
+      "wrapT": 10497
+    }
+  ],
+  "scene": 0,
+  "scenes": [
+    {
+      "name": "Sketchfab_Scene",
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "textures": [
+    {
+      "sampler": 0,
+      "source": 0
+    }
+  ]
+}

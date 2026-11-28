@@ -1,0 +1,11 @@
+Model Information:
+* title:	Trolza 5265.00 "Megapolis"
+* source:	https://sketchfab.com/3d-models/trolza-526500-megapolis-ee4dffbb1343484f899825cb331f749f
+* author:	DmitryModeller (https://sketchfab.com/DmitryModeller)
+
+Model License:
+* license type:	CC-BY-NC-4.0 (http://creativecommons.org/licenses/by-nc/4.0/)
+* requirements:	Author must be credited. No commercial use.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Trolza 5265.00 "Megapolis"" (https://sketchfab.com/3d-models/trolza-526500-megapolis-ee4dffbb1343484f899825cb331f749f) by DmitryModeller (https://sketchfab.com/DmitryModeller) licensed under CC-BY-NC-4.0 (http://creativecommons.org/licenses/by-nc/4.0/)

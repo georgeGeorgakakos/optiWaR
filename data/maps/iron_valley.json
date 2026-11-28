@@ -1,0 +1,33 @@
+{
+  "name": "Iron Valley",
+  "description": "A wide, hilly valley with dense forests and rocky ridges. Only a narrow strip of sea in the south, so the war is fought on land.",
+  "width": 160,
+  "height": 112,
+  "seed": 4242,
+  "mirror": true,
+
+  "coast": { "baseY": 97, "amplitude": 3, "frequency": 0.06, "bayX": 80, "bayWidth": 30, "bayDepth": 8 },
+  "hills": { "amplitude": 3.6, "frequency": 0.045 },
+
+  "bases": [
+    { "team": 1, "x": 20, "y": 48 },
+    { "team": 2, "x": 140, "y": 48 }
+  ],
+
+  "forests": [
+    { "x": 30, "y": 12, "r": 8 }, { "x": 10, "y": 80, "r": 6 }, { "x": 46, "y": 76, "r": 6 },
+    { "x": 56, "y": 36, "r": 4.5 }, { "x": 70, "y": 64, "r": 5 }, { "x": 44, "y": 26, "r": 3.5 }
+  ],
+  "rocks": [
+    { "x": 50, "y": 46, "w": 3, "h": 12 }, { "x": 36, "y": 66, "w": 6, "h": 3 }, { "x": 64, "y": 14, "w": 5, "h": 3 }, { "x": 66, "y": 84, "w": 4, "h": 3 }
+  ],
+  "town": { "x": 66, "y": 40, "w": 12, "h": 16 },
+
+  "oilWells": [
+    { "x": 32, "y": 36 }, { "x": 30, "y": 60 }, { "x": 10, "y": 30 }, { "x": 54, "y": 22 }, { "x": 58, "y": 70 }, { "x": 74, "y": 26 }
+  ],
+  "oilFields": [
+    { "x": 38, "y": 50, "r": 3.5, "amount": 12000 },
+    { "x": 80, "y": 76, "r": 4.5, "amount": 30000 }
+  ]
+}

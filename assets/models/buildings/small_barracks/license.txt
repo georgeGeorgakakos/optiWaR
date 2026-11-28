@@ -1,0 +1,5 @@
+Model: Small Barracks
+Author: creationwasteland (https://sketchfab.com/creationwasteland)
+Source: https://sketchfab.com/3d-models/small-barracks-6bf1d1cb834d433bb3cd169695d87bc2
+License: CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+Changes: renamed file; node names adjusted for turret/rotor detection where needed.

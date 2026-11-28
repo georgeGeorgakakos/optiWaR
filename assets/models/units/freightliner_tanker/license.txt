@@ -1,0 +1,5 @@
+Model: Frieghtliner Oil Tanker
+Author: ROGUE (https://sketchfab.com/ROGUEENGINEER)
+Source: https://sketchfab.com/3d-models/frieghtliner-oil-tanker-41ac5e159b5a49819206f196509c0427
+License: CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+Changes: renamed file; node names adjusted for turret/rotor detection where needed.

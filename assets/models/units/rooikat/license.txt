@@ -1,0 +1,11 @@
+Model Information:
+* title:	Rooikat ZA-HVM (South Africa)
+* source:	https://sketchfab.com/3d-models/rooikat-za-hvm-south-africa-fd4a0cea007541a4b6c3e28381e5b7c2
+* author:	42manako (https://sketchfab.com/42manako)
+
+Model License:
+* license type:	CC-BY-NC-4.0 (http://creativecommons.org/licenses/by-nc/4.0/)
+* requirements:	Author must be credited. No commercial use.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Rooikat ZA-HVM (South Africa)" (https://sketchfab.com/3d-models/rooikat-za-hvm-south-africa-fd4a0cea007541a4b6c3e28381e5b7c2) by 42manako (https://sketchfab.com/42manako) licensed under CC-BY-NC-4.0 (http://creativecommons.org/licenses/by-nc/4.0/)

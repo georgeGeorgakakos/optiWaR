@@ -1,0 +1,5 @@
+Model: Gas / Oil Tank / Refinery / Storage
+Author: burnedhrum (https://sketchfab.com/burnedhrum)
+Source: https://sketchfab.com/3d-models/gas-oil-tank-refinery-storage-f386d1acb6eb4e8dbdd6fa19d2ce801e
+License: CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+Changes: renamed file; node names adjusted for turret/rotor detection where needed.

@@ -1,0 +1,5 @@
+Model: Petya Class Frigate Soviet Ship
+Author: Savy (https://sketchfab.com/SavyTheCreator)
+Source: https://sketchfab.com/3d-models/petya-class-frigate-soviet-ship-efd027ac8e10475d8583ece79fcb8ef8
+License: CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+Changes: renamed file; node names adjusted for turret/rotor detection where needed.

@@ -1,0 +1,5 @@
+Model: Tupolev Tu-95 "Bear"
+Author: helijah (https://sketchfab.com/helijah)
+Source: https://sketchfab.com/3d-models/tupolev-tu-95-bear-c0f87ce4c461451a96e9d0a0990831b3
+License: CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+Changes: renamed file; node names adjusted for turret/rotor detection where needed.

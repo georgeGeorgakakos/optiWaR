@@ -1,0 +1,5 @@
+Model: BTR 80
+Author: Brout (https://sketchfab.com/davidbroutian)
+Source: https://sketchfab.com/3d-models/btr-80-004c8509eb1e4aad8093eba9b4707e79
+License: CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+Changes: renamed file; node names adjusted for turret/rotor detection where needed.

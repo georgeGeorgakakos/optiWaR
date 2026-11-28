@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!-- Original emblem: shield, star and rank chevrons. Also used as the app icon. -->
+  <defs>
+    <linearGradient id="shield" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3b4630"/>
+      <stop offset="1" stop-color="#1c2318"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe08a"/>
+      <stop offset="0.55" stop-color="#e7b54a"/>
+      <stop offset="1" stop-color="#a87422"/>
+    </linearGradient>
+  </defs>
+  <path d="M128 10 L232 44 L232 120 C232 182 186 226 128 248 C70 226 24 182 24 120 L24 44 Z"
+        fill="url(#gold)"/>
+  <path d="M128 24 L218 54 L218 120 C218 174 178 212 128 232 C78 212 38 174 38 120 L38 54 Z"
+        fill="url(#shield)"/>
+  <polygon points="128,52 141,90 181,90 149,113 161,151 128,128 95,151 107,113 75,90 115,90"
+           fill="url(#gold)"/>
+  <path d="M76 164 L128 190 L180 164 L180 180 L128 206 L76 180 Z" fill="url(#gold)"/>
+  <path d="M90 196 L128 215 L166 196 L166 206 L128 224 L90 206 Z" fill="url(#gold)" opacity="0.85"/>
+</svg>

@@ -1,0 +1,27 @@
+{
+  // Shown on the About screen. Edit freely; lines can be added or removed.
+  "name": "George Georgakakos",
+  "nativeName": "Γιώργος Γεωργακάκος",
+  "headline": "An AI & Research enthousiast",
+  "role": "Game design · Programming · Researcher",
+  "location": "Athens, Greece",
+  "linkedin": "",
+
+  "professional": [
+	"18+ years in enterprise technology consulting ",
+    "Enterprise solution architecture across Energy, Telco, FSI and Public Sector"
+  ],
+  "research": [
+	"PhD researcher, Athens University of Economics and Business (AUEB)",
+	"Senior Research Associate, ICCS – National Technical University of Athens",
+	"Focus: decentralized data & AI Management, distributed systems",
+    "EU Horizon Europe projects: Swarmchestrate, ExtremeXP, CIPHER"
+  ],
+  "education": [
+	"PhD, Athens University of Economics and Business (AUEB)",
+	"Master in Business Administration",
+	"Msc in Information and Telecomunication Technologies",
+	"Msc in Data Communication Systems",
+    "BSc in Informatics & Telecommunications"
+  ]
+}

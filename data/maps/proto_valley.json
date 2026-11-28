@@ -1,0 +1,26 @@
+{
+  "name": "Proto Valley",
+  "width": 96,
+  "height": 96,
+  "obstacles": [
+    { "x": 44, "y": 0,  "w": 4, "h": 34, "kind": "ridge" },
+    { "x": 44, "y": 42, "w": 4, "h": 12, "kind": "ridge" },
+    { "x": 44, "y": 62, "w": 4, "h": 34, "kind": "ridge" },
+    { "x": 20, "y": 18, "w": 5, "h": 4,  "kind": "rock" },
+    { "x": 22, "y": 70, "w": 6, "h": 5,  "kind": "rock" },
+    { "x": 31, "y": 47, "w": 3, "h": 3,  "kind": "building" },
+    { "x": 64, "y": 28, "w": 6, "h": 6,  "kind": "building" },
+    { "x": 66, "y": 66, "w": 5, "h": 7,  "kind": "rock" },
+    { "x": 58, "y": 47, "w": 3, "h": 4,  "kind": "building" }
+  ],
+  "spawns": [
+    { "team": 1, "unit": "vanguard_tank",  "x": 8,  "y": 38, "count": 16, "columns": 4, "spacing": 2.6, "headingDeg": 0 },
+    { "team": 1, "unit": "raider_buggy",   "x": 20, "y": 38, "count": 4,  "columns": 1, "spacing": 2.4, "headingDeg": 0 },
+    { "team": 1, "unit": "rifleman",       "x": 10, "y": 50, "count": 3,  "columns": 3, "spacing": 1.2, "headingDeg": 0 },
+    { "team": 1, "unit": "rocket_trooper", "x": 10, "y": 52, "count": 3,  "columns": 3, "spacing": 1.2, "headingDeg": 0 },
+
+    { "team": 2, "unit": "vanguard_tank",  "x": 78, "y": 42, "count": 6,  "columns": 3, "spacing": 2.6, "headingDeg": 180 },
+    { "team": 2, "unit": "rifleman",       "x": 82, "y": 52, "count": 6,  "columns": 3, "spacing": 1.2, "headingDeg": 180 },
+    { "team": 2, "unit": "rocket_trooper", "x": 82, "y": 56, "count": 4,  "columns": 4, "spacing": 1.2, "headingDeg": 180 }
+  ]
+}
