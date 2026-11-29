@@ -1,0 +1,149 @@
+{
+  "name": "Alpine Pass",
+  "description": "Snow-capped peaks on both flanks and a green valley pass with two glacier lakes. Mountain villages guard the ramps up to the high pastures.",
+  "width": 160,
+  "height": 112,
+  "seed": 1815,
+  "mirror": true,
+  "theme": "alpine",
+  "coast": {
+    "baseY": 400,
+    "amplitude": 0,
+    "frequency": 0.05
+  },
+  "hills": {
+    "amplitude": 2.6,
+    "frequency": 0.05
+  },
+  "bases": [
+    {
+      "team": 1,
+      "x": 22,
+      "y": 56
+    },
+    {
+      "team": 2,
+      "x": 138,
+      "y": 56
+    }
+  ],
+  "lakes": [
+    {
+      "x": 52,
+      "y": 42,
+      "rx": 8,
+      "ry": 5,
+      "wobble": 0.2
+    },
+    {
+      "x": 80,
+      "y": 68,
+      "rx": 10,
+      "ry": 6,
+      "wobble": 0.2
+    }
+  ],
+  "mountains": [
+    {
+      "x": 60,
+      "y": 10,
+      "r": 16,
+      "height": 10,
+      "core": 0.45,
+      "stretch": 1.6
+    },
+    {
+      "x": 60,
+      "y": 102,
+      "r": 16,
+      "height": 10,
+      "core": 0.45,
+      "stretch": 1.6
+    },
+    {
+      "x": 34,
+      "y": 86,
+      "r": 12,
+      "height": 5,
+      "plateau": true,
+      "ramps": [
+        300
+      ],
+      "rampWidth": 7,
+      "rampLength": 12
+    }
+  ],
+  "forests": [
+    {
+      "x": 20,
+      "y": 30,
+      "r": 5
+    },
+    {
+      "x": 44,
+      "y": 60,
+      "r": 4
+    },
+    {
+      "x": 12,
+      "y": 76,
+      "r": 4
+    },
+    {
+      "x": 70,
+      "y": 40,
+      "r": 3
+    }
+  ],
+  "town": {
+    "x": 62,
+    "y": 50,
+    "w": 16,
+    "h": 16
+  },
+  "towns": [
+    {
+      "x": 28,
+      "y": 80,
+      "w": 16,
+      "h": 16
+    }
+  ],
+  "oilWells": [
+    {
+      "x": 33,
+      "y": 46
+    },
+    {
+      "x": 32,
+      "y": 68
+    },
+    {
+      "x": 12,
+      "y": 62
+    },
+    {
+      "x": 34,
+      "y": 88
+    },
+    {
+      "x": 66,
+      "y": 30
+    }
+  ],
+  "oilFields": [
+    {
+      "x": 38,
+      "y": 56,
+      "r": 3
+    },
+    {
+      "x": 80,
+      "y": 52,
+      "r": 3.5,
+      "amount": 24000
+    }
+  ],
+  "naval": false,
+  "battleDamage": 0.3
+}

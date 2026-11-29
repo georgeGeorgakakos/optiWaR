@@ -42,6 +42,14 @@ public partial class RtsCamera : Node3D
         _trauma = Mathf.Min(1f, _trauma + amount);
     }
 
+    /// <summary>Classic: a steeper, narrower view, so units and buildings read big and chunky.</summary>
+    public void ApplyStyle(bool classic)
+    {
+        PitchDegrees = classic ? 60f : 56f;
+        if (Camera != null) Camera.Fov = classic ? 37f : 42f;
+        if (Camera != null) UpdateBoom();
+    }
+
     /// <summary>Dev/cinematic: set zoom distance and rotation directly.</summary>
     public void SetView(float distance, float yaw)
     {
@@ -60,6 +68,7 @@ public partial class RtsCamera : Node3D
     {
         Camera = new Camera3D { Name = "Camera", Fov = 42f, Near = 0.5f, Far = 600f, Current = true };
         AddChild(Camera);
+        ApplyStyle(Rts.UI.Settings.VisualStyle == 0);
         // No edge scrolling when running headless (the mouse sits at 0,0).
         _edgeScroll = DisplayServer.GetName() != "headless";
         UpdateBoom();

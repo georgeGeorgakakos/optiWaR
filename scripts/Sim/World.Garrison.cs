@@ -167,5 +167,24 @@ public sealed partial class World
     }
 
     /// <summary>Weapon range, longer from a building's upper floors.</summary>
-    private float RangeOf(Entity e, WeaponDef w) => w.Range + (e.InGarrison ? Data.Garrison.RangeBonus : 0f);
+    private float RangeOf(Entity e, WeaponDef w)
+    {
+        float r = w.Range + (e.InGarrison ? Data.Garrison.RangeBonus : 0f);
+        var b = Data.Battlefield;
+        if (b.Enabled && e.Domain == Domain.Land)
+        {
+            // High ground: see and shoot further from hills, plateaus and mesas.
+            float above = Terrain.HeightAt(e.Pos) - b.HighGroundFrom;
+            if (above > 0f) r += MathF.Min(b.MaxRangeBonus, above * b.RangePerHeight);
+        }
+        return r;
+    }
+
+    /// <summary>Can this shooter see and engage this target? Submerged submarines need sonar.</summary>
+    private bool CanEngage(Entity shooter, WeaponDef w, Entity target)
+    {
+        if (!w.CanHit(target)) return false;
+        if (target.Def.Submarine && target.Team != shooter.Team && Tick > target.RevealedUntil && !w.AntiSub) return false;
+        return true;
+    }
 }

@@ -1,5 +1,102 @@
 # Changelog
 
+## v0.11.0: Classic look and battle-scarred maps
+
+### Fixes
+- `get-assets.ps1` now finds colour maps Poly Haven names `_diffuse` or `_col` (the autumn leaf litter and the tundra's aerial snow failed before).
+- `get-assets.ps1` reports model packs that are already installed as "already there" instead of "not downloaded yet", and doesn't unzip them again.
+- Ground textures with similar names no longer mix up (`rock_face` could pick up `rock_face_03`).
+
+### Picture style (Settings → Video → Picture style)
+- **Classic** (new default): rich colours that don't bleach in bright sun (Filmic tone mapping instead of AgX), slightly lower exposure, a warmer sun, shadows tinted blue by the sky, crisper shadow edges, half the haze and a steeper, narrower camera so units and buildings read big, in the spirit of 2000s RTS games.
+- **Natural:** the previous softer, photographic light.
+- Switches instantly during a battle.
+
+### Fullscreen
+- **Display mode** (Settings → Video): Windowed, **Fullscreen** (borderless, the new default, instant Alt+Tab) or **Exclusive fullscreen** (the game owns the screen; can be slightly faster).
+- **F11** or **Alt+Enter** switches between window and fullscreen anywhere, in menus, battles and replays, and is remembered.
+- Command line: `--fullscreen` or `--windowed` for one run.
+
+### Battle damage
+- **Craters:** shells and bombs now leave real craters (a dark bowl with a rim of thrown-up earth that catches the light) instead of a flat scorch. Bomb craters stay for the whole battle.
+- **Scarred maps:** every map starts with signs of earlier fighting between the bases: clusters of old shell craters, scorch marks and burnt-out hulks of tanks and trucks from all three factions, some with the turret blown off beside them and a few still smoking. Nothing is placed near bases, oil, towns or water. Cosmetic only, the same every game.
+- Maps set the amount with `"battleDamage"` (0 to 1; default 0.5). City Siege is the most battered (0.85); Alpine Pass the least (0.3).
+
+## v0.10.0: Ten new battlefields
+
+### New maps (16 in total)
+All 160×112, mirrored for a fair start, each with 3–6 towns:
+- **Aegean Isles** (Mediterranean): two sun-baked islands with white villages, a deep strait and a bridge; fleets fight in the middle.
+- **Rhine Valley** (autumn): a navigable river through russet beech woods, riverside towns, two bridges.
+- **Jungle Delta** (rainforest, rain): braided brown rivers to the sea, dense jungle, stilt villages.
+- **Siberian Tundra** (snow): Y-shaped frozen lakes, spruce on the permafrost, a mining town.
+- **Volcanic Highlands** (land only): black basalt and ash around a glowing lava crater with an ash plume.
+- **Savanna Plains** (land only): tall golden grass, red earth, flat-topped acacias, waterholes.
+- **Alpine Pass** (land only): flowered meadows and spruce between snow-capped peaks, glacier lakes, plateaus with ramps.
+- **Steppe Crossroads** (land only): open feather-grass steppe, two streams, four farming towns. Tank country.
+- **Marshlands** (fog, land only): reed beds, black pools and puddles; infantry wade the fords, vehicles slow in the mud.
+- **City Siege** (urban): four city districts on a river with three bridges and a harbour.
+
+### Terrain themes
+- Ten new looks (mediterranean, autumn, jungle, tundra, volcanic, savanna, alpine, steppe, wetland, urban), each with its own ground colours, snow line, parched patches or puddles, trees (olives and cypresses, autumn beeches, rainforest canopy, acacias, birches, willows, spruce), grass height and colour, water colour, clear-day haze, colour grade, vehicle dust and minimap colours. Defined in `scripts/Presentation/ThemeLook.cs`.
+- **Photo textures per theme:** `data/terrain_textures.json` now lists a Poly Haven (CC0) set for each theme (red laterite soil, autumn leaf litter, black volcanic rock, asphalt, aerial snow, …). `get-assets.ps1` downloads every texture named there. A theme whose textures aren't installed uses its own procedural colours, never another climate's photos.
+- Snow cover can use a real snow texture (`snow_02`).
+- Volcanic: glowing fissures in the rock and a lava lake with a churning crust.
+- Sim: tundra counts as snow for movement, marsh ground slows units a little (×0.88), jungle ×0.94.
+
+### Fixes
+- Ultra was washed out with global illumination on: GI is now gentler and the sky's ambient light is reduced while it's on; it is off by default.
+
+## v0.9.0: Graphics
+
+### Engine features (Settings → Video → Advanced)
+- **Anti-aliasing:** FXAA, SMAA, MSAA 2×/4× or TAA (Auto follows the quality preset: FXAA, SMAA, MSAA 2×, MSAA 4×).
+- **Upscaling:** native, AMD FSR 1 or **FSR 2**, with a render-scale choice; Medium now uses FSR 2 at 77%.
+- **Reflections** (screen-space) on lakes, rivers and wet ground, on by default from High.
+- **Global illumination** (SDFGI): sunlight bouncing off sand, snow and walls; on by default on Ultra.
+- **HDR output** on HDR monitors (shown only when the display supports it).
+- **Colour grading** with 3D lookup tables generated per map theme, time of day and weather: golden desert, cold snow, green temperate, moody night, flat grey rain.
+- Mesh detail levels switch sooner on lower settings; debanding from Medium.
+
+### Water
+- New water shader: real depth from the depth buffer, so the bed shows through clear shallows and colour is absorbed with depth; refraction bent by the waves; foam lines along every bank; **rivers visibly flow downstream** (flow maps from the map's river lines); lakes and sea drift with the wind; per-theme colours.
+- Low quality keeps the cheaper look.
+
+### Ground and weather
+- **Grass fields:** tufts and the odd wild flower on open ground, swaying in the map's wind, flattened under buildings, by vehicles and by blasts. Medium and up; dry tufts in the desert, none on snow.
+- **Cloud shadows** drifting over the battlefield on clear days.
+- **Battle marks:** worn ruts where vehicles drive and scorch from explosions, wrecks and burning wells, painted into the ground and fading over minutes.
+- **Dust** behind vehicles on sand, dirt and snow, coloured per map, drifting with the wind; none on paved streets.
+
+### Effects
+- Star-shaped **muzzle flashes**, glowing **tracer rounds** that fly to the target, and a rising **smoke mushroom** on big explosions.
+
+## v0.8.0
+
+### The ground matters
+- **High ground:** units on hills, plateaus and mesas get extra weapon range (up to +2.5) and hit 15% harder firing down; firing uphill does 15% less.
+- **Cover:** infantry in or next to forest, rocks, buildings or mountain rock take 30% less damage from bullets, flak and rockets.
+- **Terrain speed:** paved streets are faster; sand, oil fields, fords and snow are slower (infantry less affected than vehicles).
+- All tunable in the new `battlefield` block of `rules.json`.
+
+### Submarines
+- One per faction: **Seawolf** (Helios), **Shark** (Ferrum, heavy torpedoes), **Midget Sub** (Sable, cheap, can use rivers other subs can't).
+- Invisible to the enemy while submerged, also on the minimap. Firing torpedoes surfaces them for 4 seconds, with "Enemy submarine detected!" and a minimap ping.
+- Frigates, destroyers and bomb boats carry sonar (`antiSub`) and can hunt them at any time.
+- Torpedoes run along the surface with a bubble trail and throw up a column of water.
+
+### Realism touches
+- **Overheating:** machine guns and autocannons fire in bursts and pause to cool (`burst`, `burstRest` on weapons).
+- **Ricochets:** shells and bullets glance off the front of heavy armour with sparks and a ping.
+- **Burning oil wells:** a destroyed derrick leaves the well on fire under a black smoke column for about a minute.
+- **Wind:** every map has its own wind; smoke, dust, fires and snow drift with it.
+- **Air-raid warning:** a siren and "Enemy aircraft approaching!" when enemy planes near your base.
+- **Deer** graze at the edges of the woods and bolt when the shooting starts (not on desert maps).
+- New announcer lines in English and Greek.
+
+### Other
+- Sim tests: high ground, cover, terrain speed, overheating and submarine detection (25 groups, all pass).
+
 ## v0.7.1
 
 ### Camera

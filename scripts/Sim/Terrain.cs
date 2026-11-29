@@ -113,6 +113,11 @@ public sealed class Terrain
 
     public string Theme => string.IsNullOrEmpty(_map.Theme) ? "temperate" : _map.Theme;
 
+    /// <summary>Ground height at each cell centre (for high ground).</summary>
+    public float[] CellHeights { get; private set; }
+    private bool[] _cover;
+    private float[] _footSpeed, _wheelSpeed;
+
     public Terrain(MapDef map)
     {
         _map = map;
@@ -132,6 +137,54 @@ public sealed class Terrain
         Height = map.Height;
         Types = new CellType[Width * Height];
         Generate();
+        BuildFieldTables();
+    }
+
+    /// <summary>Ground height at a point (cell-centre value; buildings and water count as their cell).</summary>
+    public float HeightAt(Vec2 p) => InBounds((int)p.X, (int)p.Y) ? CellHeights[Index((int)p.X, (int)p.Y)] : 0f;
+
+    /// <summary>Infantry here are in cover: in or next to forest, rocks, buildings or mountain rock.</summary>
+    public bool CoverAt(Vec2 p) => InBounds((int)p.X, (int)p.Y) && _cover[Index((int)p.X, (int)p.Y)];
+
+    /// <summary>Speed multiplier for the ground at a point: roads fast, sand, snow and fords slow.</summary>
+    public float SpeedAt(Vec2 p, bool infantry)
+    {
+        if (!InBounds((int)p.X, (int)p.Y)) return 1f;
+        int i = Index((int)p.X, (int)p.Y);
+        return infantry ? _footSpeed[i] : _wheelSpeed[i];
+    }
+
+    private void BuildFieldTables()
+    {
+        int n = Width * Height;
+        CellHeights = new float[n];
+        _cover = new bool[n];
+        _footSpeed = new float[n];
+        _wheelSpeed = new float[n];
+        float ground = Theme switch { "snow" or "tundra" => 0.85f, "desert" => 0.92f, "wetland" => 0.88f, "jungle" => 0.94f, _ => 1f };
+        for (int y = 0; y < Height; y++)
+        for (int x = 0; x < Width; x++)
+        {
+            int i = Index(x, y);
+            CellHeights[i] = GroundHeight(x + 0.5f, y + 0.5f);
+            bool cover = false;
+            for (int dy = -1; dy <= 1 && !cover; dy++)
+            for (int dx = -1; dx <= 1 && !cover; dx++)
+                cover = TypeAt(x + dx, y + dy) is CellType.Forest or CellType.Rock or CellType.Town or CellType.Mountain
+                        && InBounds(x + dx, y + dy);
+            _cover[i] = cover;
+            (float foot, float wheel) = Types[i] switch
+            {
+                CellType.Town => (1.1f, 1.2f),        // paved streets
+                CellType.Bridge => (1.05f, 1.15f),
+                CellType.Beach => (0.9f, 0.8f),       // soft sand
+                CellType.Ford => (0.6f, 0.5f),
+                CellType.OilField => (0.9f, 0.85f),
+                _ => (MathF.Min(1f, ground + 0.05f), ground),
+            };
+            _footSpeed[i] = foot;
+            _wheelSpeed[i] = wheel;
+        }
     }
 
     public int Index(int x, int y) => y * Width + x;
@@ -193,6 +246,40 @@ public sealed class Terrain
             d = MathF.Min(d, SegDist(mx, my, r.Points[k].X, r.Points[k].Y, r.Points[k + 1].X, r.Points[k + 1].Y));
         float half = r.Width * 0.5f * (1f + 0.12f * Noise.Fbm(xm * 0.09f, y * 0.09f, _map.Seed + 420 + i, 2));
         return d - half;
+    }
+
+    /// <summary>
+    /// Downstream direction and speed of the river at a point (zero on lakes and the sea), for drawing
+    /// the water. Rivers run in the order their points are listed in the map file.
+    /// </summary>
+    public (float dx, float dy, float speed) RiverFlow(float x, float y)
+    {
+        float xm = MirrorX(x);
+        bool mirrored = _map.Mirror && x > Width * 0.5f;
+        float best = 0.6f, bdx = 0, bdy = 0, speed = 0;
+        for (int i = 0; i < _map.Rivers.Count; i++)
+        {
+            var r = _map.Rivers[i];
+            float s = RiverShore(i, x, y);
+            if (s > best) continue;
+            float mx = xm + r.Meander * Noise.Fbm(xm * 0.06f, y * 0.06f, _map.Seed + 400 + i, 3);
+            float my = y + r.Meander * Noise.Fbm(xm * 0.06f + 7.1f, y * 0.06f, _map.Seed + 410 + i, 3);
+            float nd = 1e6f;
+            for (int k = 0; k + 1 < r.Points.Count; k++)
+            {
+                var a = r.Points[k]; var b = r.Points[k + 1];
+                float d = SegDist(mx, my, a.X, a.Y, b.X, b.Y);
+                if (d >= nd) continue;
+                nd = d;
+                float len = MathF.Max(0.001f, MathF.Sqrt((b.X - a.X) * (b.X - a.X) + (b.Y - a.Y) * (b.Y - a.Y)));
+                bdx = (b.X - a.X) / len; bdy = (b.Y - a.Y) / len;
+            }
+            best = s;
+            // Narrow streams run faster; the edges of a river are slower than the middle.
+            speed = (r.Width < 7f ? 1f : 0.7f) * SimMath.Clamp(-s / (r.Width * 0.5f) + 0.3f, 0.2f, 1f);
+        }
+        if (mirrored) bdx = -bdx;
+        return (bdx, bdy, speed);
     }
 
     /// <summary>Water cells too shallow for ships (streams marked not navigable).</summary>
@@ -288,10 +375,10 @@ public sealed class Terrain
         float flatten = baseFlat;
         foreach (var w in Wells) flatten = MathF.Min(flatten, SmoothStep(2f, 5f, Dist(x, y, w.X + 0.5f, w.Y + 0.5f)));
         foreach (var f in Fields) flatten = MathF.Min(flatten, SmoothStep(f.Radius, f.Radius + 4f, Dist(x, y, f.Centre.X, f.Centre.Y)));
-        if (_map.Town != null)
+        foreach (var town in _map.AllTowns)
         {
-            float tx = MathF.Max(0, MathF.Max(_map.Town.X - xm, xm - (_map.Town.X + _map.Town.W)));
-            float ty = MathF.Max(0, MathF.Max(_map.Town.Y - y, y - (_map.Town.Y + _map.Town.H)));
+            float tx = MathF.Max(0, MathF.Max(town.X - xm, xm - (town.X + town.W)));
+            float ty = MathF.Max(0, MathF.Max(town.Y - y, y - (town.Y + town.H)));
             flatten = MathF.Min(flatten, SmoothStep(1f, 6f, MathF.Sqrt(tx * tx + ty * ty)));
         }
         float landBase = 0.15f + 0.25f * SmoothStep(0f, 4f, s);
@@ -403,7 +490,8 @@ public sealed class Terrain
             }
         }
         foreach (var rect in MirrorRects(_map.Rocks)) Fill(rect, CellType.Rock);
-        if (_map.Town != null) BuildTown();
+        int variant = 0;
+        foreach (var town in _map.AllTowns) BuildTown(town, ref variant);
 
         // 4. Oil fields and wells (override features, never on water).
         foreach (var f in Fields)
@@ -436,12 +524,10 @@ public sealed class Terrain
         }
     }
 
-    private void BuildTown()
+    private void BuildTown(RectDef t, ref int v)
     {
-        var t = _map.Town;
         var buildings = new List<TownBuilding>();
         int block = 7, street = 2;
-        int v = 0;
         for (int by = t.Y; by + block <= t.Y + t.H; by += block + street)
         for (int bx = t.X; bx + block <= t.X + t.W; bx += block + street)
         {
@@ -459,7 +545,7 @@ public sealed class Terrain
             if (b.W <= 0 || b.H <= 0) continue;
             AddTownBuilding(b);
             if (_map.Mirror)
-                AddTownBuilding(new TownBuilding { X = Width - b.X - b.W, Y = b.Y, W = b.W, H = b.H, Height = b.Height, Variant = b.Variant + 1000 });
+                AddTownBuilding(new TownBuilding { X = Width - b.X - b.W, Y = b.Y, W = b.W, H = b.H, Height = b.Height, Variant = b.Variant + 10000 });
         }
     }
 

@@ -1,0 +1,178 @@
+{
+  "name": "Rhine Valley",
+  "description": "Autumn in a wide river valley: vineyard hills, three riverside towns and two bridges. Barges and frigates sail the river; the vineyards give cover on the slopes.",
+  "width": 160,
+  "height": 112,
+  "seed": 1945,
+  "mirror": true,
+  "theme": "autumn",
+  "coast": {
+    "baseY": 400,
+    "amplitude": 0,
+    "frequency": 0.05
+  },
+  "hills": {
+    "amplitude": 2.8,
+    "frequency": 0.045
+  },
+  "bases": [
+    {
+      "team": 1,
+      "x": 34,
+      "y": 56
+    },
+    {
+      "team": 2,
+      "x": 126,
+      "y": 56
+    }
+  ],
+  "rivers": [
+    {
+      "points": [
+        {
+          "x": 80,
+          "y": -6
+        },
+        {
+          "x": 74,
+          "y": 30
+        },
+        {
+          "x": 80,
+          "y": 56
+        },
+        {
+          "x": 86,
+          "y": 84
+        },
+        {
+          "x": 80,
+          "y": 118
+        }
+      ],
+      "width": 11,
+      "meander": 2.5
+    }
+  ],
+  "mountains": [
+    {
+      "x": 40,
+      "y": 10,
+      "r": 12,
+      "height": 5,
+      "core": 0.35,
+      "stretch": 1.6
+    },
+    {
+      "x": 40,
+      "y": 104,
+      "r": 11,
+      "height": 5,
+      "core": 0.35,
+      "stretch": 1.6
+    }
+  ],
+  "bridges": [
+    {
+      "x1": 64,
+      "y1": 30,
+      "x2": 96,
+      "y2": 30,
+      "width": 4,
+      "kind": "bridge"
+    },
+    {
+      "x1": 64,
+      "y1": 84,
+      "x2": 96,
+      "y2": 84,
+      "width": 4,
+      "kind": "bridge"
+    }
+  ],
+  "forests": [
+    {
+      "x": 10,
+      "y": 30,
+      "r": 5
+    },
+    {
+      "x": 50,
+      "y": 44,
+      "r": 4
+    },
+    {
+      "x": 50,
+      "y": 72,
+      "r": 4
+    },
+    {
+      "x": 10,
+      "y": 90,
+      "r": 5
+    }
+  ],
+  "town": {
+    "x": 56,
+    "y": 46,
+    "w": 16,
+    "h": 25
+  },
+  "towns": [
+    {
+      "x": 56,
+      "y": 14,
+      "w": 16,
+      "h": 16
+    },
+    {
+      "x": 56,
+      "y": 92,
+      "w": 16,
+      "h": 16
+    }
+  ],
+  "oilWells": [
+    {
+      "x": 44,
+      "y": 46
+    },
+    {
+      "x": 44,
+      "y": 68
+    },
+    {
+      "x": 22,
+      "y": 56
+    },
+    {
+      "x": 48,
+      "y": 30
+    },
+    {
+      "x": 48,
+      "y": 84
+    }
+  ],
+  "oilFields": [
+    {
+      "x": 22,
+      "y": 44,
+      "r": 3
+    },
+    {
+      "x": 30,
+      "y": 20,
+      "r": 3.5,
+      "amount": 18000
+    },
+    {
+      "x": 30,
+      "y": 96,
+      "r": 3.5,
+      "amount": 18000
+    }
+  ],
+  "battleDamage": 0.55
+}

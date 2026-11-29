@@ -143,6 +143,7 @@ public sealed class Stage
             Spawn(w, "helios_corsair", Player, from + new Vec2(4f, -1f), 0f),
             Spawn(w, "helios_trident", Player, from, 0f),
             Spawn(w, "helios_corsair", Player, from + new Vec2(-4f, 1.5f), 0f),
+            Spawn(w, "helios_seawolf", Player, from + new Vec2(1f, 3.5f), 0f),
         };
         w.IssueRecorded(new MoveCommand(Player, Ids(ships), to));
         _follow = ships[1]?.Id ?? -1;

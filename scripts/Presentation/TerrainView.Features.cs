@@ -19,7 +19,7 @@ public partial class TerrainView
     {
         if (_terrain.Bridges.Count == 0) return;
         int theme = ThemeIndex;
-        var deckCol = theme switch { 1 => new Color(0.36f, 0.27f, 0.19f), 2 => new Color(0.74f, 0.6f, 0.44f), _ => new Color(0.56f, 0.55f, 0.52f) };
+        var deckCol = Look.Deck;
         var deckMat = Materials.Weathered(deckCol, 0.85f, 0.05f);
         var beamMat = Materials.Weathered(deckCol * 0.7f, 0.8f, 0.2f);
         var railMat = Materials.Lit(theme == 1 ? new Color(0.3f, 0.22f, 0.15f) : new Color(0.32f, 0.33f, 0.34f), 0.6f, 0.5f);
@@ -109,7 +109,7 @@ public partial class TerrainView
         {
             var mm = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = RockMesh(2), InstanceCount = stones.Count };
             for (int i = 0; i < stones.Count; i++) mm.SetInstanceTransform(i, stones[i]);
-            AddChild(new MultiMeshInstance3D { Name = "FordStones", Multimesh = mm, MaterialOverride = RockMaterial() });
+            AddChild(new MultiMeshInstance3D { Name = "FordStones", Multimesh = mm, MaterialOverride = RockMaterial(Look) });
         }
     }
 
@@ -272,12 +272,67 @@ void fragment() {
         };
     }
 
+    // ---------------------------------------------------------------- volcano
+
+    /// <summary>Volcanic maps: an ash plume and an orange glow rising from each lava lake.</summary>
+    private void BuildVolcano()
+    {
+        if (!Look.LavaLakes) return;
+        // Group lava cells into lakes (flood fill) and put a plume over each one's centre.
+        var seen = new bool[_terrain.Width * _terrain.Height];
+        for (int y = 0; y < _terrain.Height; y++)
+        for (int x = 0; x < _terrain.Width; x++)
+        {
+            if (seen[y * _terrain.Width + x] || _terrain.TypeAt(x, y) != CellType.Water) continue;
+            var stack = new Stack<(int, int)>();
+            stack.Push((x, y));
+            seen[y * _terrain.Width + x] = true;
+            float sx = 0, sy = 0; int n = 0;
+            while (stack.Count > 0)
+            {
+                var (cx, cy) = stack.Pop();
+                sx += cx; sy += cy; n++;
+                foreach (var (dx, dy) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
+                {
+                    int nx = cx + dx, ny = cy + dy;
+                    if (nx < 0 || ny < 0 || nx >= _terrain.Width || ny >= _terrain.Height) continue;
+                    int k = ny * _terrain.Width + nx;
+                    if (seen[k] || _terrain.TypeAt(nx, ny) != CellType.Water) continue;
+                    seen[k] = true;
+                    stack.Push((nx, ny));
+                }
+            }
+            if (n < 6) continue;
+            var at = new Vector3(sx / n + 0.5f, Terrain.WaterLevel, sy / n + 0.5f);
+            float size = Mathf.Clamp(Mathf.Sqrt(n) * 0.45f, 1.5f, 5f);
+            var plume = Effects.Smoke(size, true);
+            plume.Name = "VolcanoPlume";
+            plume.Amount = 28;
+            plume.Lifetime = 9f;
+            plume.InitialVelocityMin = 1.2f;
+            plume.InitialVelocityMax = 2.2f;
+            plume.EmissionShape = CpuParticles3D.EmissionShapeEnum.Sphere;
+            plume.EmissionSphereRadius = size * 0.5f;
+            plume.Position = at + Vector3.Up * 0.5f;
+            AddChild(plume);
+            AddChild(new OmniLight3D
+            {
+                Name = "LavaGlow",
+                Position = at + Vector3.Up * 1.5f,
+                LightColor = new Color(1f, 0.45f, 0.15f),
+                LightEnergy = 2.2f,
+                OmniRange = size * 4f,
+                ShadowEnabled = false,
+            });
+        }
+    }
+
     // ---------------------------------------------------------------- ice
 
     /// <summary>Snow maps: shelf ice along the shores and floes drifting on open water.</summary>
     private void BuildIce()
     {
-        if (ThemeIndex != 1) return;
+        if (!Look.Ice) return;
         var rng = new RandomNumberGenerator { Seed = (ulong)(_map.Seed * 23 + 1) };
         var list = new List<Transform3D>();
         for (int y = 0; y < _terrain.Height; y++)

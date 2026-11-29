@@ -43,6 +43,7 @@ public partial class TerrainView : Node3D
         v.BuildBridges();
         v.BuildWaterfalls();
         v.BuildIce();
+        v.BuildVolcano();
         return v;
     }
 
@@ -56,8 +57,11 @@ public partial class TerrainView : Node3D
         return _terrain.IsBridge((int)MathF.Floor(p.X), (int)MathF.Floor(p.Y)) ? MathF.Max(g, Terrain.DeckHeight) : g;
     }
 
-    /// <summary>0 temperate, 1 snow, 2 desert.</summary>
-    public int ThemeIndex => _terrain.Theme switch { "snow" => 1, "desert" => 2, _ => 0 };
+    /// <summary>Theme family for older code paths: 0 temperate, 1 snow, 2 dry.</summary>
+    public int ThemeIndex => Look.Family;
+
+    /// <summary>The full look of this map's terrain theme.</summary>
+    public ThemeLook Look => ThemeLook.For(_terrain.Theme);
 
     // ---------------------------------------------------------------- ground
 
@@ -105,7 +109,21 @@ public partial class TerrainView : Node3D
         mat.SetShaderParameter("map_size", new Vector2(w, h));
         mat.SetShaderParameter("water_level", Terrain.WaterLevel);
         mat.SetShaderParameter("theme", ThemeIndex);
-        TerrainTextures.Apply(mat);
+        var look = Look;
+        mat.SetShaderParameter("dunes", look.Key == "desert");
+        mat.SetShaderParameter("grass_lo", look.GrassLow);
+        mat.SetShaderParameter("grass_hi", look.GrassHigh);
+        mat.SetShaderParameter("dirt_col", look.Dirt);
+        mat.SetShaderParameter("sand_col", look.Sand);
+        mat.SetShaderParameter("rock_col", look.Rock);
+        mat.SetShaderParameter("rock_theme_tint", look.RockTint);
+        mat.SetShaderParameter("snow_line", look.SnowLine);
+        mat.SetShaderParameter("dryness", look.Dryness);
+        mat.SetShaderParameter("dry_col", look.DryColour);
+        mat.SetShaderParameter("wetness", look.Wetness);
+        mat.SetShaderParameter("lava", look.Lava);
+        _groundMat = mat;
+        TerrainTextures.Apply(mat, look.Key);
         AddChild(new MeshInstance3D { Name = "Ground", Mesh = mesh, MaterialOverride = mat });
     }
 
@@ -133,14 +151,34 @@ public partial class TerrainView : Node3D
     private List<RectDef> TownRects()
     {
         var list = new List<RectDef>();
-        if (_map.Town == null) return list;
-        list.Add(_map.Town);
-        if (_map.Mirror)
-            list.Add(new RectDef { X = _terrain.Width - _map.Town.X - _map.Town.W, Y = _map.Town.Y, W = _map.Town.W, H = _map.Town.H });
+        foreach (var t in _map.AllTowns)
+        {
+            list.Add(t);
+            if (_map.Mirror)
+                list.Add(new RectDef { X = _terrain.Width - t.X - t.W, Y = t.Y, W = t.W, H = t.H });
+        }
         return list;
     }
 
     // ---------------------------------------------------------------- sea
+
+    private ShaderMaterial _waterMat, _groundMat;
+
+    /// <summary>Hooks up the painted battle marks (tracks, scorch) and the drifting cloud shadows.</summary>
+    public void SetGroundEffects(Texture2D marks, float cloudStrength)
+    {
+        if (_groundMat == null) return;
+        _groundMat.SetShaderParameter("marks_map", marks);
+        _groundMat.SetShaderParameter("has_marks", marks != null);
+        _groundMat.SetShaderParameter("cloud_strength", cloudStrength);
+        _groundMat.SetShaderParameter("cloud_wind", new Vector2(Effects.Wind.X, Effects.Wind.Z));
+    }
+
+    /// <summary>The terrain type under a point (for dust, splashes and so on).</summary>
+    public CellType CellAt(Vec2 p) => _terrain.TypeAt((int)MathF.Floor(p.X), (int)MathF.Floor(p.Y));
+
+    /// <summary>Refraction and real depth cost a screen copy: on from Medium up.</summary>
+    public void ApplyWaterQuality() => _waterMat?.SetShaderParameter("use_screen", Rts.UI.Settings.Quality >= 1);
 
     private void BuildSea()
     {
@@ -158,8 +196,27 @@ public partial class TerrainView : Node3D
             img.SetPixel(x, y, new Color(depth, 0, 0));
         }
 
+        // Flow map: river direction (RG) and speed (B), at the same resolution as the depth map.
+        var flow = Image.CreateEmpty(iw, ih, false, Image.Format.Rgb8);
+        for (int y = 0; y < ih; y++)
+        for (int x = 0; x < iw; x++)
+        {
+            float wx = ox + (x + 0.5f) * sx / iw, wz = oz + (y + 0.5f) * sz / ih;
+            var (dx, dy, sp) = _terrain.RiverFlow(wx, wz);
+            flow.SetPixel(x, y, new Color(dx * 0.5f + 0.5f, dy * 0.5f + 0.5f, sp));
+        }
+
         var mat = new ShaderMaterial { Shader = GD.Load<Shader>("res://assets/shaders/water.gdshader") };
+        _waterMat = mat;
         mat.SetShaderParameter("depth_map", ImageTexture.CreateFromImage(img));
+        mat.SetShaderParameter("flow_map", ImageTexture.CreateFromImage(flow));
+        mat.SetShaderParameter("theme", ThemeIndex);
+        mat.SetShaderParameter("shallow_col", Look.WaterShallow);
+        mat.SetShaderParameter("deep_col", Look.WaterDeep);
+        mat.SetShaderParameter("lava", Look.LavaLakes ? 1f : 0f);
+        mat.SetShaderParameter("wind", new Vector2(Effects.Wind.X, Effects.Wind.Z));
+        mat.SetShaderParameter("night", Atmosphere.Time == TimeOfDay.Night ? 1f : Atmosphere.Time == TimeOfDay.Dusk ? 0.35f : 0f);
+        ApplyWaterQuality();
         mat.SetShaderParameter("noise_tex", SharedNoise);
         mat.SetShaderParameter("area_origin", new Vector2(ox, oz));
         mat.SetShaderParameter("area_size", new Vector2(sx, sz));
@@ -171,6 +228,7 @@ public partial class TerrainView : Node3D
             MaterialOverride = mat,
             Position = new Vector3(ox + sx / 2f, Terrain.WaterLevel, oz + sz / 2f),
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            GIMode = GeometryInstance3D.GIModeEnum.Disabled,
         });
     }
 
@@ -178,7 +236,7 @@ public partial class TerrainView : Node3D
 
     private void BuildForests()
     {
-        int theme = ThemeIndex;
+        var look = Look;
         var trees = new List<Transform3D>();
         var colours = new List<Color>();
         var rng = new RandomNumberGenerator { Seed = (ulong)(_map.Seed * 7 + 3) };
@@ -189,11 +247,7 @@ public partial class TerrainView : Node3D
             if (y < Terrain.WaterLevel + 0.15f) return;
             var basis = Basis.FromEuler(new Vector3(0, rng.RandfRange(0, Mathf.Tau), 0)).Scaled(Vector3.One * scale);
             trees.Add(new Transform3D(basis, new Vector3(x, y, z)));
-            float g = rng.RandfRange(0f, 1f);
-            var col = new Color(0.16f + 0.1f * g, 0.33f + 0.14f * g, 0.14f + 0.05f * g);
-            if (theme == 1) col = col.Lerp(new Color(0.86f, 0.9f, 0.95f), 0.3f + 0.25f * g); // snow on the branches
-            if (theme == 2) col = new Color(0.36f + 0.12f * g, 0.36f + 0.08f * g, 0.16f); // dry olive acacias
-            colours.Add(col);
+            colours.Add(new Color(rng.Randf(), rng.Randf(), rng.Randf())); // random picks, resolved per kind below
         }
 
         for (int y = 0; y < _terrain.Height; y++)
@@ -220,15 +274,23 @@ public partial class TerrainView : Node3D
         var broadleaf = new List<Transform3D>(); var broadCol = new List<Color>();
         for (int i = 0; i < trees.Count; i++)
         {
-            bool broad = theme == 2 || (theme == 0 && Rts.Sim.Noise.Value(trees[i].Origin.X * 0.15f, trees[i].Origin.Z * 0.15f, 7) > 0.62f);
-            if (theme == 2) trees[i] = new Transform3D(trees[i].Basis.Scaled(new Vector3(1.3f, 0.7f, 1.3f)), trees[i].Origin); // flat-topped
+            // Groves rather than salt-and-pepper: the kind follows a slow noise field.
+            float kind = Rts.Sim.Noise.Value(trees[i].Origin.X * 0.15f, trees[i].Origin.Z * 0.15f, 7) * 0.7f + colours[i].B * 0.3f;
+            bool broad = kind < look.BroadShare;
+            var shape = broad ? look.BroadShape : look.ConiferShape;
+            float sc = look.TreeScale;
+            trees[i] = new Transform3D(trees[i].Basis.Scaled(new Vector3(shape.X * sc, shape.Y * sc, shape.X * sc)), trees[i].Origin);
             _trees.Add(new TreeRecord { Base = trees[i], Broad = broad, Index = broad ? broadleaf.Count : conifers.Count, Trunk = i });
             (broad ? broadleaf : conifers).Add(trees[i]);
-            var c = colours[i];
-            (broad ? broadCol : coniferCol).Add(broad ? new Color(c.R * 1.15f + 0.02f, c.G * 1.0f, c.B * 0.7f) : new Color(c.R * 0.8f, c.G * 0.95f, c.B * 0.85f));
+            var r = colours[i];
+            var pal = broad ? look.BroadColours : look.ConiferColours;
+            var col = pal[Mathf.Min((int)(r.R * pal.Length), pal.Length - 1)];
+            col = col.Lerp(pal[Mathf.Min((int)(r.G * pal.Length), pal.Length - 1)], 0.35f) * (0.88f + 0.24f * r.G);
+            if (look.TreeSnow > 0f) col = col.Lerp(new Color(0.86f, 0.9f, 0.95f), look.TreeSnow * (0.6f + 0.6f * r.B));
+            (broad ? broadCol : coniferCol).Add(col);
         }
         var foliage = FoliageMaterial();
-        var bark = Materials.Lit(new Color(0.24f, 0.18f, 0.13f), 1f);
+        var bark = Materials.Lit(look.Bark, 1f);
         var trunkMesh = new CylinderMesh { TopRadius = 0.05f, BottomRadius = 0.1f, Height = 0.9f, RadialSegments = 6 };
         _trunkMM = AddMulti("Trunks", trunkMesh, bark, trees, null, new Vector3(0, 0.45f, 0));
         _coniferMM = AddMulti("Conifers", ConiferMesh(), foliage, conifers, coniferCol, Vector3.Zero);
@@ -338,7 +400,7 @@ public partial class TerrainView : Node3D
     private void BuildScrub()
     {
         var rng = new RandomNumberGenerator { Seed = (ulong)(_map.Seed * 13 + 5) };
-        int theme = ThemeIndex;
+        var look = Look;
         var transforms = new List<Transform3D>();
         var colours = new List<Color>();
         for (int y = 0; y < _terrain.Height; y++)
@@ -356,13 +418,8 @@ public partial class TerrainView : Node3D
                 var basis = Basis.FromEuler(new Vector3(0, rng.RandfRange(0, Mathf.Tau), 0)).Scaled(new Vector3(sc, sc * rng.RandfRange(0.7f, 1.3f), sc));
                 transforms.Add(new Transform3D(basis, new Vector3(px, h, pz)));
                 float g = rng.Randf();
-                if (theme == 1 && rng.Randf() < 0.75f) { transforms.RemoveAt(transforms.Count - 1); continue; } // buried in snow
-                colours.Add(theme switch
-                {
-                    1 => new Color(0.5f + 0.1f * g, 0.45f + 0.08f * g, 0.32f),
-                    2 => new Color(0.62f + 0.15f * g, 0.52f + 0.1f * g, 0.3f),
-                    _ => new Color(0.42f + 0.18f * g, 0.43f + 0.12f * g, 0.22f + 0.05f * g),
-                });
+                if (rng.Randf() > look.ScrubKeep) { transforms.RemoveAt(transforms.Count - 1); continue; } // buried in snow
+                colours.Add(look.ScrubLow.Lerp(look.ScrubHigh, g));
             }
         }
         if (transforms.Count == 0) return;
@@ -417,7 +474,7 @@ public partial class TerrainView : Node3D
             list.Add(new Transform3D(basis, new Vector3(cx, _terrain.GroundHeight(cx, cz) + 0.2f, cz)));
         }
         // Three lumpy boulder shapes, textured with the rock photo when it's installed.
-        var rockMat = RockMaterial();
+        var rockMat = RockMaterial(Look);
         var meshes = new[] { RockMesh(1), RockMesh(2), RockMesh(3) };
         for (int v = 0; v < meshes.Length; v++)
         {
@@ -440,18 +497,19 @@ public partial class TerrainView : Node3D
         }
     }
 
-    private static Material RockMaterial()
+    private static Material RockMaterial(ThemeLook look)
     {
+        var rc = look.Rock * 1.3f;
         var mat = new StandardMaterial3D
         {
             VertexColorUseAsAlbedo = true,
             VertexColorIsSrgb = true,
             Roughness = 0.92f,
-            AlbedoColor = new Color(0.62f, 0.60f, 0.56f),
+            AlbedoColor = new Color(rc.X, rc.Y, rc.Z).LinearToSrgb(),
         };
         if (TerrainTextures.Loaded.TryGetValue("rock", out var t) || TerrainTextures.Loaded.TryGetValue("pavement", out t))
         {
-            mat.AlbedoColor = Colors.White;
+            mat.AlbedoColor = new Color(look.RockTint.X, look.RockTint.Y, look.RockTint.Z);
             mat.AlbedoTexture = t.albedo;
             mat.Uv1Triplanar = true;
             mat.Uv1WorldTriplanar = true;

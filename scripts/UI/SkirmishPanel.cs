@@ -14,6 +14,16 @@ public partial class SkirmishPanel : PanelContainer
         "res://data/maps/twin_lakes.json",
         "res://data/maps/frostfall.json",
         "res://data/maps/canyon_delta.json",
+        "res://data/maps/aegean_isles.json",
+        "res://data/maps/rhine_valley.json",
+        "res://data/maps/jungle_delta.json",
+        "res://data/maps/siberian_tundra.json",
+        "res://data/maps/volcanic_highlands.json",
+        "res://data/maps/savanna_plains.json",
+        "res://data/maps/alpine_pass.json",
+        "res://data/maps/steppe_crossroads.json",
+        "res://data/maps/marshlands.json",
+        "res://data/maps/city_siege.json",
     };
 
     private static readonly (string Id, string Name, string Blurb)[] Factions =

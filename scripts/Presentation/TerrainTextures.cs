@@ -15,7 +15,7 @@ public static class TerrainTextures
 {
     public const string ConfigFile = "res://data/terrain_textures.json";
     public const string Folder = "res://assets/textures/terrain";
-    public static readonly string[] Layers = { "grass", "dirt", "sand", "rock", "pavement", "oil" };
+    public static readonly string[] Layers = { "grass", "dirt", "sand", "rock", "pavement", "oil", "snow" };
 
     private static readonly string[] ColourKeys = { "_diff", "_albedo", "_basecolor", "_base_color", "_color", "_col_" };
     private static readonly string[] NormalGlKeys = { "_nor_gl", "_normalgl", "_normal_gl" };
@@ -32,6 +32,8 @@ public static class TerrainTextures
     private class Config
     {
         public Dictionary<string, LayerConfig> Layers { get; set; } = new();
+        /// <summary>Per-theme replacements for some layers (e.g. red laterite earth on savanna maps).</summary>
+        public Dictionary<string, Dictionary<string, LayerConfig>> Themes { get; set; } = new();
     }
 
     /// <summary>Layers that received a colour texture (for logging / tests).</summary>
@@ -40,7 +42,7 @@ public static class TerrainTextures
     /// <summary>Loaded textures per layer (albedo, normal), reused for rocks and props.</summary>
     public static Dictionary<string, (Texture2D albedo, Texture2D normal)> Loaded { get; } = new();
 
-    public static void Apply(ShaderMaterial mat)
+    public static void Apply(ShaderMaterial mat, string theme = "temperate")
     {
         Applied.Clear();
         Loaded.Clear();
@@ -61,7 +63,12 @@ public static class TerrainTextures
         foreach (var layer in Layers)
         {
             mat.SetShaderParameter($"has_{layer}", false);
-            if (!cfg.Layers.TryGetValue(layer, out var lc) || string.IsNullOrWhiteSpace(lc.Name)) continue;
+            // A theme's own texture wins; if it isn't installed the layer stays procedural (in the
+            // theme's colours) rather than borrowing a photo from another climate.
+            LayerConfig lc = null;
+            if (theme != null && cfg.Themes.TryGetValue(theme, out var set) && set.TryGetValue(layer, out var themed)) lc = themed;
+            else cfg.Layers.TryGetValue(layer, out lc);
+            if (lc == null || string.IsNullOrWhiteSpace(lc.Name)) continue;
 
             string colour = Find(files, lc.Name, ColourKeys);
             if (colour == null) continue;
@@ -91,7 +98,7 @@ public static class TerrainTextures
         }
         GD.Print(Applied.Count == 0
             ? "terrain textures: none found, using procedural ground"
-            : $"terrain textures: {string.Join(", ", Applied)}");
+            : $"terrain textures ({theme}): {string.Join(", ", Applied)}");
     }
 
     private static void Collect(string dir, List<string> files, int depth)
@@ -112,7 +119,13 @@ public static class TerrainTextures
         foreach (var f in files)
         {
             string file = f[(f.LastIndexOf('/') + 1)..].ToLowerInvariant();
-            if (!file.Contains(n)) continue;
+            int at = file.IndexOf(n);
+            if (at < 0) continue;
+            // "rock_face" must not pick up "rock_face_03_diff": reject a longer name that only
+            // starts the same (a letter, or a number like _03_, right after it; _2k_ is fine).
+            string after = file[(at + n.Length)..];
+            if (after.Length > 0 && char.IsLetterOrDigit(after[0])) continue;
+            if (System.Text.RegularExpressions.Regex.IsMatch(after, @"^_\d+_") && !System.Text.RegularExpressions.Regex.IsMatch(after, @"^_\d+k_")) continue;
             if (!(file.EndsWith(".jpg") || file.EndsWith(".jpeg") || file.EndsWith(".png") || file.EndsWith(".webp"))) continue;
             foreach (var k in keys)
             {

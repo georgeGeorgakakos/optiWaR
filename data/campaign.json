@@ -6,50 +6,50 @@
   //   earn          - earn "amount" oil in total
   // difficulty: 0 Easy, 1 Normal, 2 Hard, 3 Brutal
   "missions": [
-    {
-      "id": "first_light", "time": "Dusk", "weather": "Clear", "number": 1, "title": "First Light", "titleEl": "Πρώτο Φως",
-      "map": "res://data/maps/coastal_front.json", "player": "helios", "enemy": "ferrum",
-      "difficulty": 0, "aggressive": false, "startingOil": 6000,
-      "objective": "earn", "amount": 12000,
-      "objectiveText": "Earn 12,000 oil.", "objectiveTextEl": "Συγκέντρωσε 12.000 πετρέλαιο.",
-      "briefing": "Commander, the Directorate has landed on the coast. The Ferrum Legion is digging in to the east but is still weak. Secure the oil wells, build refineries and tankers, and fund the war before they do.",
-      "briefingEl": "Διοικητή, η Διεύθυνση αποβιβάστηκε στην ακτή. Η Λεγεώνα Ferrum οχυρώνεται ανατολικά αλλά είναι ακόμη αδύναμη. Κατάλαβε τις πετρελαιοπηγές, χτίσε διυλιστήρια και βυτιοφόρα και χρηματοδότησε τον πόλεμο πριν από αυτούς."
-    },
-    {
-      "id": "hold_the_line", "time": "Night", "weather": "Rain", "number": 2, "title": "Hold the Line", "titleEl": "Κράτα τη Γραμμή",
-      "map": "res://data/maps/iron_valley.json", "player": "helios", "enemy": "ferrum",
-      "difficulty": 1, "aggressive": true, "startingOil": 5000,
-      "objective": "survive", "minutes": 12,
-      "objectiveText": "Keep your command centre standing for 12 minutes.", "objectiveTextEl": "Κράτα το κέντρο διοίκησης όρθιο για 12 λεπτά.",
-      "briefing": "Ferrum armour is pouring into Iron Valley. Reinforcements are twelve minutes out. Build defences, keep your power up and do not let them reach the command centre.",
-      "briefingEl": "Τα τεθωρακισμένα της Ferrum εισβάλλουν στην Κοιλάδα του Σιδήρου. Οι ενισχύσεις απέχουν δώδεκα λεπτά. Χτίσε άμυνες, κράτα την ενέργεια και μην τους αφήσεις να φτάσουν στο κέντρο διοίκησης."
-    },
-    {
-      "id": "iron_fist", "time": "Day", "weather": "Fog", "number": 3, "title": "Iron Fist", "titleEl": "Σιδερένια Γροθιά",
-      "map": "res://data/maps/iron_valley.json", "player": "helios", "enemy": "ferrum",
-      "difficulty": 1, "aggressive": false, "startingOil": 5000,
-      "objective": "destroy_hq",
-      "objectiveText": "Destroy the Ferrum command centre (Iron Citadel).", "objectiveTextEl": "Κατάστρεψε το κέντρο διοίκησης της Ferrum (Iron Citadel).",
-      "briefing": "The valley is ours. Now strike back. The Legion's Iron Citadel coordinates everything they have; take it down and their front collapses.",
-      "briefingEl": "Η κοιλάδα είναι δική μας. Τώρα αντεπιτίθεται. Η Iron Citadel συντονίζει όλες τις δυνάμεις της Λεγεώνας· κατάστρεψέ την και το μέτωπό τους καταρρέει."
-    },
-    {
-      "id": "harbour_assault", "time": "Dusk", "weather": "Rain", "number": 4, "title": "Harbour Assault", "titleEl": "Επίθεση στο Λιμάνι",
-      "map": "res://data/maps/harbour_strait.json", "player": "helios", "enemy": "ferrum",
-      "difficulty": 2, "aggressive": true, "startingOil": 5000,
-      "objective": "destroy_all",
-      "objectiveText": "Destroy every Ferrum building.", "objectiveTextEl": "Κατάστρεψε όλα τα κτίρια της Ferrum.",
-      "briefing": "The Legion has fortified Harbour Strait and its rich oil field. Their fleet controls the bay. Build a navy and air force, break their hold on the water and wipe out the base.",
-      "briefingEl": "Η Λεγεώνα οχύρωσε τα Στενά του Λιμανιού και το πλούσιο κοίτασμα. Ο στόλος τους ελέγχει τον κόλπο. Φτιάξε ναυτικό και αεροπορία, σπάσε τον έλεγχό τους στη θάλασσα και εξόντωσε τη βάση."
-    },
-    {
-      "id": "final_front", "time": "Day", "weather": "Sandstorm", "number": 5, "title": "Final Front", "titleEl": "Τελικό Μέτωπο",
-      "map": "res://data/maps/coastal_front.json", "player": "helios", "enemy": "ferrum",
-      "difficulty": 3, "aggressive": true, "startingOil": 4000,
-      "objective": "destroy_all",
-      "objectiveText": "Destroy every Ferrum building.", "objectiveTextEl": "Κατάστρεψε όλα τα κτίρια της Ferrum.",
-      "briefing": "Everything the Legion has left is thrown at the Coastal Front. They are stronger, richer and faster than ever. Win here and the war is over.",
-      "briefingEl": "Ό,τι απέμεινε στη Λεγεώνα ρίχνεται στο Παράκτιο Μέτωπο. Είναι πιο δυνατοί, πιο πλούσιοι και πιο γρήγοροι από ποτέ. Νίκησε εδώ και ο πόλεμος τελειώνει."
-    }
+	{
+	  "id": "first_light", "time": "Dusk", "weather": "Clear", "number": 1, "title": "First Light", "titleEl": "Πρώτο Φως",
+	  "map": "res://data/maps/coastal_front.json", "player": "helios", "enemy": "ferrum",
+	  "difficulty": 0, "aggressive": false, "startingOil": 6000,
+	  "objective": "earn", "amount": 12000,
+	  "objectiveText": "Earn 12,000 oil.", "objectiveTextEl": "Συγκέντρωσε 12.000 πετρέλαιο.",
+	  "briefing": "Commander, the Directorate has landed on the coast. The Ferrum Legion is digging in to the east but is still weak. Secure the oil wells, build refineries and tankers, and fund the war before they do.",
+	  "briefingEl": "Διοικητή, η Διεύθυνση αποβιβάστηκε στην ακτή. Η Λεγεώνα Ferrum οχυρώνεται ανατολικά αλλά είναι ακόμη αδύναμη. Κατάλαβε τις πετρελαιοπηγές, χτίσε διυλιστήρια και βυτιοφόρα και χρηματοδότησε τον πόλεμο πριν από αυτούς."
+	},
+	{
+	  "id": "hold_the_line", "time": "Night", "weather": "Rain", "number": 2, "title": "Hold the Line", "titleEl": "Κράτα τη Γραμμή",
+	  "map": "res://data/maps/iron_valley.json", "player": "helios", "enemy": "ferrum",
+	  "difficulty": 1, "aggressive": true, "startingOil": 5000,
+	  "objective": "survive", "minutes": 12,
+	  "objectiveText": "Keep your command centre standing for 12 minutes.", "objectiveTextEl": "Κράτα το κέντρο διοίκησης όρθιο για 12 λεπτά.",
+	  "briefing": "Ferrum armour is pouring into Iron Valley. Reinforcements are twelve minutes out. Build defences, keep your power up and do not let them reach the command centre.",
+	  "briefingEl": "Τα τεθωρακισμένα της Ferrum εισβάλλουν στην Κοιλάδα του Σιδήρου. Οι ενισχύσεις απέχουν δώδεκα λεπτά. Χτίσε άμυνες, κράτα την ενέργεια και μην τους αφήσεις να φτάσουν στο κέντρο διοίκησης."
+	},
+	{
+	  "id": "iron_fist", "time": "Day", "weather": "Fog", "number": 3, "title": "Iron Fist", "titleEl": "Σιδερένια Γροθιά",
+	  "map": "res://data/maps/iron_valley.json", "player": "helios", "enemy": "ferrum",
+	  "difficulty": 1, "aggressive": false, "startingOil": 5000,
+	  "objective": "destroy_hq",
+	  "objectiveText": "Destroy the Ferrum command centre (Iron Citadel).", "objectiveTextEl": "Κατάστρεψε το κέντρο διοίκησης της Ferrum (Iron Citadel).",
+	  "briefing": "The valley is ours. Now strike back. The Legion's Iron Citadel coordinates everything they have; take it down and their front collapses.",
+	  "briefingEl": "Η κοιλάδα είναι δική μας. Τώρα αντεπιτίθεται. Η Iron Citadel συντονίζει όλες τις δυνάμεις της Λεγεώνας· κατάστρεψέ την και το μέτωπό τους καταρρέει."
+	},
+	{
+	  "id": "harbour_assault", "time": "Dusk", "weather": "Rain", "number": 4, "title": "Harbour Assault", "titleEl": "Επίθεση στο Λιμάνι",
+	  "map": "res://data/maps/harbour_strait.json", "player": "helios", "enemy": "ferrum",
+	  "difficulty": 2, "aggressive": true, "startingOil": 5000,
+	  "objective": "destroy_all",
+	  "objectiveText": "Destroy every Ferrum building.", "objectiveTextEl": "Κατάστρεψε όλα τα κτίρια της Ferrum.",
+	  "briefing": "The Legion has fortified Harbour Strait and its rich oil field. Their fleet controls the bay. Build a navy and air force, break their hold on the water and wipe out the base.",
+	  "briefingEl": "Η Λεγεώνα οχύρωσε τα Στενά του Λιμανιού και το πλούσιο κοίτασμα. Ο στόλος τους ελέγχει τον κόλπο. Φτιάξε ναυτικό και αεροπορία, σπάσε τον έλεγχό τους στη θάλασσα και εξόντωσε τη βάση."
+	},
+	{
+	  "id": "final_front", "time": "Day", "weather": "Sandstorm", "number": 5, "title": "Final Front", "titleEl": "Τελικό Μέτωπο",
+	  "map": "res://data/maps/coastal_front.json", "player": "helios", "enemy": "ferrum",
+	  "difficulty": 3, "aggressive": true, "startingOil": 4000,
+	  "objective": "destroy_all",
+	  "objectiveText": "Destroy every Ferrum building.", "objectiveTextEl": "Κατάστρεψε όλα τα κτίρια της Ferrum.",
+	  "briefing": "Everything the Legion has left is thrown at the Coastal Front. They are stronger, richer and faster than ever. Win here and the war is over.",
+	  "briefingEl": "Ό,τι απέμεινε στη Λεγεώνα ρίχνεται στο Παράκτιο Μέτωπο. Είναι πιο δυνατοί, πιο πλούσιοι και πιο γρήγοροι από ποτέ. Νίκησε εδώ και ο πόλεμος τελειώνει."
+	}
   ]
 }

@@ -1,4 +1,5 @@
 using Godot;
+using Rts.Sim;
 
 namespace Rts.Presentation;
 
@@ -27,6 +28,7 @@ public partial class Projectile : Node3D
                 "bomb" => 0.7f,
                 "shell" => Mathf.Clamp(dist / 45f, 0.12f, 0.45f),
                 "rocket" or "missile" => Mathf.Clamp(dist / 22f, 0.2f, 0.7f),
+                "torpedo" => Mathf.Clamp(dist / 9f, 0.5f, 1.6f),
                 _ => 0.1f,
             },
             _arc = kind switch { "shell" => dist * 0.06f, "rocket" => dist * 0.03f, _ => 0f },
@@ -49,6 +51,23 @@ public partial class Projectile : Node3D
             RotationDegrees = new Vector3(90, 0, 0),
         };
         p.AddChild(mesh);
+        if (kind == "torpedo")
+        {
+            // Runs just under the surface: dark body, a white bubble wake behind it.
+            p._from = new Vector3(from.X, Terrain.WaterLevel - 0.08f, from.Z);
+            p._to = new Vector3(to.X, Terrain.WaterLevel - 0.08f, to.Z);
+            p.Position = p._from;
+            mesh.MaterialOverride = Materials.Lit(new Color(0.12f, 0.13f, 0.14f), 0.4f, 0.6f);
+            mesh.LookAtFromPosition(Vector3.Zero, p._to - p._from == Vector3.Zero ? Vector3.Forward : (p._to - p._from), Vector3.Up);
+            mesh.RotateObjectLocal(Vector3.Right, Mathf.Pi / 2f);
+            var wake = Effects.Smoke(0.45f, false);
+            wake.Amount = 30;
+            wake.Lifetime = 1.6f;
+            wake.Gravity = Vector3.Zero;
+            wake.InitialVelocityMin = wake.InitialVelocityMax = 0.05f;
+            wake.LocalCoords = false;
+            p.AddChild(wake);
+        }
         if (kind is "missile" or "rocket")
         {
             var trail = Effects.Smoke(0.35f, false);
@@ -79,6 +98,11 @@ public partial class Projectile : Node3D
         {
             case "shell": _root.AddEffect(Effects.Explosion(_to, 0.55f)); break;
             case "rocket": case "missile": _root.AddEffect(Effects.Explosion(_to, 0.45f)); break;
+            case "torpedo":
+                _root.AddEffect(Effects.Explosion(_to + Vector3.Up * 0.3f, 0.9f));
+                _root.AddEffect(Effects.WaterSplash(_to, 1.2f));
+                _root.Shake(_to, 0.15f);
+                break;
             case "bomb":
                 _root.AddEffect(Effects.Explosion(_to, 1.3f));
                 _root.Shake(_to, 0.22f);
@@ -86,8 +110,11 @@ public partial class Projectile : Node3D
         }
         // Blasts flatten nearby trees and scare the birds off.
         if (Battlefield.Instance is { } ground && _to.Y - ground.GroundAt(_to) < 2f)
+        {
             TerrainView.Instance?.KnockTrees(_to, _kind == "bomb" ? 2.6f : 1.1f);
-        BirdFlocks.Instance?.Startle(_to, 20f);
+            if (_kind != "torpedo") GroundMarks.Instance?.Scorch(_to, _kind == "bomb" ? 1.8f : 0.8f, _kind == "bomb" ? 1f : 0.6f);
+        }
+        Wildlife.Startle(_to, 20f);
         // Shells and bombs that land on the ground leave a small crater.
         if (_kind is "shell" or "bomb" && Battlefield.Instance is { } field && _to.Y - field.GroundAt(_to) < 1.2f)
             field.AddCrater(_to, _kind == "bomb" ? 1.5f : 0.6f);

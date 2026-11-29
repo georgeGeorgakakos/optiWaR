@@ -36,6 +36,11 @@ public sealed class WeaponDef
     public bool Suicide { get; set; }
     /// <summary>Blast radius around the target that also takes damage (falls off to half at the edge).</summary>
     public float Splash { get; set; }
+    /// <summary>Sonar/depth charges: can find and hit submerged submarines.</summary>
+    public bool AntiSub { get; set; }
+    /// <summary>Overheating: after this many shots the gun pauses for BurstRest seconds (0 = fires steadily).</summary>
+    public int Burst { get; set; }
+    public float BurstRest { get; set; } = 2f;
 
     public float AimTolerance => AimToleranceDeg * SimMath.Deg2Rad;
     public TargetMask Mask { get; private set; }
@@ -114,6 +119,8 @@ public sealed class EntityDef
     public Domain DomainKind { get; private set; }
     /// <summary>Ships: needs deep water (wide rivers and lakes), not just any navigable channel.</summary>
     public bool DeepDraft { get; set; }
+    /// <summary>Submarines: hidden from the enemy while submerged; seen briefly after firing, or by anti-sub weapons.</summary>
+    public bool Submarine { get; set; }
     /// <summary>Which navigation grid the unit moves on.</summary>
     public NavClass Nav => DomainKind switch
     {
@@ -172,6 +179,8 @@ public sealed class GameData
     public int ProductionLines { get; set; } = 3;
     /// <summary>Infantry inside town buildings ("garrison").</summary>
     public GarrisonDef Garrison { get; set; } = new();
+    /// <summary>High ground, cover and terrain speed.</summary>
+    public BattlefieldDef Battlefield { get; set; } = new();
     /// <summary>Realistic armour: vehicles and ships take more damage from the side and rear.</summary>
     public ArmorFacingDef ArmorFacing { get; set; } = new();
     /// <summary>How real-world sizes map to the battlefield ("unitScale").</summary>
@@ -387,8 +396,17 @@ public sealed class MapDef
     public RectDef Town { get; set; }
     public List<PointDef> OilWells { get; set; } = new();
     public List<OilFieldDef> OilFields { get; set; } = new();
-    /// <summary>Look of the ground: "temperate", "snow" or "desert".</summary>
+    /// <summary>False for land maps: lakes and streams are scenery, not a naval front.</summary>
+    public bool Naval { get; set; } = true;
+    /// <summary>More towns and villages (in addition to "town").</summary>
+    public List<RectDef> Towns { get; set; } = new();
+    /// <summary>Every town rectangle on the map (west half when mirrored).</summary>
+    public IEnumerable<RectDef> AllTowns => Town == null ? Towns : new[] { Town }.Concat(Towns);
+    /// <summary>Look of the ground: temperate, snow, desert, mediterranean, autumn, jungle, tundra,
+    /// volcanic, savanna, alpine, steppe, wetland or urban (see Presentation/ThemeLook.cs).</summary>
     public string Theme { get; set; } = "temperate";
+    /// <summary>Old craters, scorch marks and wrecks laid on the map before the battle (0..1, cosmetic).</summary>
+    public float BattleDamage { get; set; } = 0.5f;
     /// <summary>Weather the map is played in when the player picks "Map default".</summary>
     public string Weather { get; set; }
     public List<LakeDef> Lakes { get; set; } = new();
@@ -431,6 +449,25 @@ public sealed class GarrisonDef
 /// Each rank (index 0 = Rookie, 1 = Veteran, 2 = Elite, 3 = Heroic) changes damage dealt,
 /// damage taken, reload time and self-repair.
 /// </summary>
+/// <summary>How the ground affects a fight (data/rules.json "battlefield").</summary>
+public sealed class BattlefieldDef
+{
+    public bool Enabled { get; set; } = true;
+    /// <summary>Ground height (above the lowland) that starts to count as high ground.</summary>
+    public float HighGroundFrom { get; set; } = 1.2f;
+    /// <summary>Extra weapon range per unit of height above that, up to MaxRangeBonus.</summary>
+    public float RangePerHeight { get; set; } = 0.4f;
+    public float MaxRangeBonus { get; set; } = 2.5f;
+    /// <summary>Height difference that counts as firing down (or up) at someone.</summary>
+    public float HeightDifference { get; set; } = 1.5f;
+    public float DownhillDamage { get; set; } = 1.15f;
+    public float UphillDamage { get; set; } = 0.85f;
+    /// <summary>Damage infantry take from bullets, flak and rockets when in cover (forest, rocks, town, mountains).</summary>
+    public float CoverDamage { get; set; } = 0.7f;
+    /// <summary>Seconds a submarine stays visible after firing.</summary>
+    public float SubmarineRevealSeconds { get; set; } = 4f;
+}
+
 public sealed class VeterancyDef
 {
     public bool Enabled { get; set; } = true;

@@ -100,6 +100,7 @@ public partial class GameRoot : Node3D
 
         _data = GameData.FromJson(FileAccess.GetFileAsString(RulesFile));
         _map = MapDef.FromJson(FileAccess.GetFileAsString(GameSession.MapFile));
+        Effects.SetWind(_map.Seed);
 
         var players = Mode == GameMode.Shell
             ? new[] { (1, "helios"), (2, "ferrum") }
@@ -132,7 +133,14 @@ public partial class GameRoot : Node3D
         Terrain = TerrainView.Create(World.Terrain, _map);
         AddChild(Terrain);
         AddChild(new BirdFlocks { Name = "Birds", MapWidth = _map.Width, MapHeight = _map.Height });
+        AddChild(Wildlife.Create(Terrain, World.Terrain, _map.Seed));
+        // Painted battle marks (tracks, scorch, flattened grass), grass fields and cloud shadows.
+        var marks = GroundMarks.Create(World);
+        AddChild(marks);
+        Terrain.AddChild(GrassField.Build(World.Terrain, Terrain, marks.Texture));
+        Terrain.SetGroundEffects(marks.Texture, CloudShadowStrength());
         AddChild(Battlefield.Create(Terrain));
+        if (Mode == GameMode.Skirmish) MapDamage.Apply(World, Terrain, Battlefield.Instance);
         _entityLayer = new Node3D { Name = "Entities" };
         _effectLayer = new Node3D { Name = "Effects" };
         AddChild(_entityLayer);
@@ -245,9 +253,21 @@ public partial class GameRoot : Node3D
 
     // ------------------------------------------------------------------ loop
 
+    /// <summary>F11 or Alt+Enter toggles fullscreen anywhere: menus, battles and replays.</summary>
+    public override void _Input(InputEvent e)
+    {
+        if (e is InputEventKey { Pressed: true, Echo: false } key
+            && (key.Keycode == Key.F11 || (key.Keycode is Key.Enter or Key.KpEnter && key.AltPressed)))
+        {
+            Settings.ToggleFullscreen();
+            GetViewport().SetInputAsHandled();
+        }
+    }
+
     public override void _Process(double delta)
     {
         _frame++;
+        if (Mode == GameMode.Skirmish && !IsReplay && _frame % 30 == 0) CheckAirRaid();
         if (_frame == _destroyAtFrame) World.DebugKill(_destroyId);
         if (_exportIconsDir != null && _frame == 12) ExportIcons();
         _director?.Update(this, (float)delta);
@@ -520,8 +540,11 @@ public partial class GameRoot : Node3D
         {
             float footprint = Mathf.Max(dead.Def.FootW, dead.Def.FootH);
             AddEffect(Effects.BuildingExplosion(dead.CentrePosition + Vector3.Up * 0.5f, 1.2f + footprint * 0.22f));
+            // The oil well under a destroyed derrick keeps burning for a while.
+            if (dead.Def.Placement == "OilWell") AddEffect(Effects.OilFire(dead.Position, 50f));
+            GroundMarks.Instance?.Scorch(dead.CentrePosition, 1.2f + footprint * 0.35f, 0.9f);
             TerrainView.Instance?.KnockTrees(dead.Position, footprint * 0.7f + 1.5f);
-            BirdFlocks.Instance?.Startle(dead.Position, 30f);
+            Wildlife.Startle(dead.Position, 30f);
             Sound.At("bomb", dead.CentrePosition, 2f, 90);
             if (Battlefield.Instance is { } field) field.AddCollapse(dead, style, Materials.TeamColor(dead.Team), this);
             Shake(dead.Position, 0.5f + footprint * 0.04f);
@@ -529,6 +552,7 @@ public partial class GameRoot : Node3D
         }
         AddEffect(Effects.Explosion(dead.CentrePosition, size));
         if (dead.Def.Category != "Infantry") TerrainView.Instance?.KnockTrees(dead.Position, 1.3f);
+        if (dead.Def.DomainKind == Domain.Land && dead.Def.Category != "Infantry") GroundMarks.Instance?.Scorch(dead.Position, 1.3f, 0.8f);
         Sound.At(dead.Def.Category == "Infantry" ? "mg" : "explosion", dead.CentrePosition, 0f, 90);
         if (dead.Def.DomainKind == Domain.Land && dead.Def.Category != "Infantry" && Battlefield.Instance is { } f)
         {
@@ -572,10 +596,29 @@ public partial class GameRoot : Node3D
     {
         if (!_views.TryGetValue(e.EntityId, out var shooter)) return;
         shooter.OnFired(e.Text);
-        BirdFlocks.Instance?.Startle(shooter.Position, e.Text == "bullet" ? 9f : 16f);
+        // An enemy submarine gives itself away when it fires.
+        if (shooter.Def.Submarine && shooter.Team != PlayerTeam && Mode == GameMode.Skirmish && !_fastForwarding)
+        {
+            Announcer.Say("submarine_detected");
+            Alerts.Add(e.From, BattleAlerts.Danger);
+        }
+        Wildlife.Startle(shooter.Position, e.Text == "bullet" ? 9f : 16f);
         Vector3 from = shooter.MuzzlePosition;
         Vector3 to = _views.TryGetValue(e.OtherId, out var victim) ? victim.CentrePosition : SimConvert.ToWorld(e.To, 0.5f);
+        // Shells and bullets glancing off the front of heavy armour.
+        if (victim != null && e.Text is "shell" or "bullet" && victim.Def.Armor == "Heavy" && !victim.IsBuilding && Settings.Quality >= 1)
+        {
+            var toShooter = new Vector3(from.X - to.X, 0, from.Z - to.Z).Normalized();
+            var facing = new Vector3(Mathf.Cos(victim.Rotation.Y), 0, -Mathf.Sin(victim.Rotation.Y));
+            if (facing.Dot(toShooter) > 0.6f && GD.Randf() < (e.Text == "bullet" ? 0.5f : 0.3f))
+            {
+                AddEffect(Effects.Ricochet(to + toShooter * victim.Def.Radius * 0.8f, toShooter));
+                Sound.At("ricochet", to, -6f, 90);
+            }
+        }
         AddEffect(FadingEffect.Burst(from, new Color(1f, 0.85f, 0.4f), 0.08f, 0.35f, 0.08f));
+        if (Settings.Quality >= 1 && e.Text is "bullet" or "shell" or "flak")
+            AddEffect(Effects.MuzzleFlash(from, (to - from).Normalized(), e.Text == "shell" ? 1.4f : 0.6f));
         if (e.Text == "shell" && Settings.Quality >= 2)
         {
             // Cannon muzzle flash: a moment of light plus a puff of smoke at the barrel.
@@ -594,7 +637,8 @@ public partial class GameRoot : Node3D
         switch (e.Text)
         {
             case "bullet":
-                AddEffect(FadingEffect.Tracer(from, to, new Color(1f, 0.95f, 0.6f), 0.04f, 0.07f));
+                AddEffect(Settings.Quality >= 1 ? new TracerBolt(from, to, new Color(1f, 0.85f, 0.45f), 0.035f, 70f)
+                                                : FadingEffect.Tracer(from, to, new Color(1f, 0.95f, 0.6f), 0.04f, 0.07f));
                 break;
             case "flak":
                 AddEffect(FadingEffect.Tracer(from, to, new Color(1f, 0.8f, 0.4f), 0.05f, 0.08f));
@@ -610,6 +654,36 @@ public partial class GameRoot : Node3D
     }
 
     public void AddEffect(Node3D fx) => _effectLayer.AddChild(fx);
+
+    /// <summary>How dark the drifting cloud shadows are: clear days only, softer at dusk, none at night or overcast.</summary>
+    private static float CloudShadowStrength()
+    {
+        if (Settings.Quality == 0 || Atmosphere.Time == TimeOfDay.Night) return 0f;
+        float s = Atmosphere.Weather switch { Weather.Clear => 0.28f, Weather.Snow => 0.12f, Weather.Sandstorm => 0.08f, _ => 0f };
+        return Atmosphere.Time == TimeOfDay.Dusk ? s * 0.6f : s;
+    }
+
+    private double _lastAirRaid = -1000;
+
+    /// <summary>Early warning: enemy aircraft heading into the base set off the sirens.</summary>
+    private void CheckAirRaid()
+    {
+        double now = Time.GetTicksMsec() / 1000.0;
+        if (now - _lastAirRaid < 40) return;
+        foreach (var a in World.Entities)
+        {
+            if (!a.Alive || a.Team == PlayerTeam || a.Domain != Domain.Air) continue;
+            foreach (var b in World.OwnedBy(PlayerTeam))
+            {
+                if (!b.IsBuilding || Vec2.DistanceSq(a.Pos, b.Pos) > 26f * 26f) continue;
+                _lastAirRaid = now;
+                Sound.Ui2D("siren", -8f);
+                Announcer.Say("air_raid");
+                Alerts.Add(a.Pos, BattleAlerts.Danger);
+                return;
+            }
+        }
+    }
 
     // ------------------------------------------------------------------ end
 
@@ -684,17 +758,63 @@ public partial class GameRoot : Node3D
         Settings.EnsureLoaded();
         int q = Settings.Quality;
         var vp = GetViewport();
-        vp.Msaa3D = q switch { 0 => Viewport.Msaa.Disabled, 3 => Viewport.Msaa.Msaa4X, _ => Viewport.Msaa.Msaa2X };
-        vp.ScreenSpaceAA = q == 0 ? Viewport.ScreenSpaceAAEnum.Fxaa : Viewport.ScreenSpaceAAEnum.Disabled;
-        vp.Scaling3DMode = q <= 1 ? Viewport.Scaling3DModeEnum.Fsr : Viewport.Scaling3DModeEnum.Bilinear;
-        vp.Scaling3DScale = q switch { 0 => 0.6f, 1 => 0.77f, _ => 1f };
+
+        // Upscaling: Low/Medium render the 3D scene below native resolution and sharpen it.
+        int up = Settings.Upscaler != 0 ? Settings.Upscaler : q switch { 0 => 2, 1 => 3, _ => 1 };
+        float scale = Settings.RenderScale > 0f ? Settings.RenderScale : q switch { 0 => 0.6f, 1 => 0.77f, _ => 1f };
+        vp.Scaling3DMode = up switch
+        {
+            2 => Viewport.Scaling3DModeEnum.Fsr,
+            3 => Viewport.Scaling3DModeEnum.Fsr2,
+            _ => Viewport.Scaling3DModeEnum.Bilinear,
+        };
+        vp.Scaling3DScale = up == 1 ? 1f : Mathf.Clamp(scale, 0.5f, 1f);
         vp.FsrSharpness = 0.3f;
+
+        // Anti-aliasing. FSR 2 does its own temporal anti-aliasing, so it replaces TAA/MSAA.
+        int aa = Settings.AntiAliasing != 0 ? Settings.AntiAliasing : q switch { 0 => 2, 1 => 3, 2 => 4, _ => 5 };
+        vp.Msaa3D = aa switch { 4 => Viewport.Msaa.Msaa2X, 5 => Viewport.Msaa.Msaa4X, _ => Viewport.Msaa.Disabled };
+        vp.ScreenSpaceAA = aa switch { 2 => Viewport.ScreenSpaceAAEnum.Fxaa, 3 => Viewport.ScreenSpaceAAEnum.Smaa, _ => Viewport.ScreenSpaceAAEnum.Disabled };
+        vp.UseTaa = aa == 6 && up != 3;
+        if (up == 3) vp.Msaa3D = Viewport.Msaa.Disabled;
+        vp.UseDebanding = q >= 1;
+        // Mesh LOD: models switch to simpler versions sooner on lower settings (they're imported with LODs).
+        vp.MeshLodThreshold = q switch { 0 => 4f, 1 => 2f, 2 => 1f, _ => 0.75f };
+
         if (_env != null)
         {
             _env.SsaoEnabled = q >= 1;
             _env.SsilEnabled = q >= 3;
             _env.GlowEnabled = q >= 1;
             _env.FogEnabled = q >= 1 || Atmosphere.Weather is Weather.Fog or Weather.Sandstorm or Weather.Snow;
+            // Reflections on lakes, rivers and rain-wet ground.
+            bool ssr = Settings.Reflections == 1 || (Settings.Reflections == 0 && q >= 2);
+            _env.SsrEnabled = ssr;
+            _env.SsrMaxSteps = q >= 3 ? 64 : 40;
+            _env.SsrFadeIn = 0.15f;
+            _env.SsrFadeOut = 2f;
+            _env.SsrDepthTolerance = 0.3f;
+            // Global illumination: sunlight bouncing off sand, snow and walls. Opt-in only (it was
+            // overexposing the scene on top of the sky light), and toned down to match the sky.
+            bool gi = Settings.GlobalIllumination == 1 && q >= 2;
+            _env.SdfgiEnabled = gi && Mode == GameMode.Skirmish;
+            if (gi)
+            {
+                _env.SdfgiCascades = 4;
+                _env.SdfgiMinCellSize = 0.4f;
+                _env.SdfgiUseOcclusion = true;
+                _env.SdfgiEnergy = 0.35f;
+                _env.SdfgiBounceFeedback = 0.15f;
+            }
+            // GI replaces part of the sky's ambient light, so the two don't add up.
+            _env.AmbientLightEnergy = _baseAmbient * (_env.SdfgiEnabled ? 0.55f : 1f);
+            // Colour grading: a look per map theme, time of day and weather.
+            if (Settings.ColourGrading && q >= 1)
+            {
+                _env.AdjustmentEnabled = true;
+                _env.AdjustmentColorCorrection = ColourGrade.For(World?.Terrain.Theme ?? "temperate", Atmosphere.Time, Atmosphere.Weather);
+            }
+            else _env.AdjustmentColorCorrection = null;
         }
         if (_sun != null)
         {
@@ -702,6 +822,7 @@ public partial class GameRoot : Node3D
             _sun.DirectionalShadowMaxDistance = q switch { 0 => 90f, 1 => 130f, 2 => 170f, _ => 200f };
             _sun.ShadowBlur = q >= 2 ? 1.2f : 0.8f;
         }
+        ApplyLookStyle();
         RenderingServer.DirectionalShadowAtlasSetSize(q switch { 0 => 2048, 3 => 8192, _ => 4096 }, true);
         RenderingServer.DirectionalSoftShadowFilterSetQuality(q switch
         {
@@ -711,6 +832,11 @@ public partial class GameRoot : Node3D
             _ => RenderingServer.ShadowQuality.SoftMedium,
         });
         RenderingServer.EnvironmentSetSsaoQuality(q >= 3 ? RenderingServer.EnvironmentSsaoQuality.High : RenderingServer.EnvironmentSsaoQuality.Medium, true, 0.5f, 2, 50f, 300f);
+
+        Terrain?.ApplyWaterQuality();
+        // HDR output on HDR monitors (Windows, Forward+).
+        if (Settings.HdrSupported && DisplayServer.WindowIsHdrOutputRequested() != Settings.Hdr)
+            DisplayServer.WindowRequestHdrOutput(Settings.Hdr);
     }
 
     public override void _ExitTree()
@@ -795,7 +921,60 @@ public partial class GameRoot : Node3D
         Atmosphere.Apply(env, _sun, _pendingSky,
             Mode == GameMode.Skirmish ? GameSession.TimeOfDay : TimeOfDay.Day,
             Mode == GameMode.Skirmish ? GameSession.Weather : Weather.Clear);
+        _baseAmbient = env.AmbientLightEnergy;
+        // Theme haze on clear days: rainforest humidity, savanna heat, volcanic ash.
+        var themeLook = ThemeLook.For(World?.Terrain.Theme);
+        if (Mode == GameMode.Skirmish && GameSession.Weather == Weather.Clear && themeLook.Haze > 0f)
+        {
+            env.FogDensity += themeLook.Haze * 0.5f;
+            var night = GameSession.TimeOfDay == TimeOfDay.Night;
+            env.FogLightColor = env.FogLightColor.Lerp(night ? themeLook.HazeColour * 0.18f : themeLook.HazeColour, 0.6f);
+        }
+        // Remember the natural look so the picture style can be switched during a battle.
+        _look = new LookBase
+        {
+            Exposure = env.TonemapExposure, Saturation = env.AdjustmentSaturation, Contrast = env.AdjustmentContrast,
+            Fog = env.FogDensity, SunEnergy = _sun.LightEnergy, SunColour = _sun.LightColor, Ready = true,
+        };
+        ApplyLookStyle();
     }
+
+    /// <summary>Ambient light after time of day and weather, before global illumination is accounted for.</summary>
+    private struct LookBase
+    {
+        public float Exposure, Saturation, Contrast, Fog, SunEnergy;
+        public Color SunColour;
+        public bool Ready;
+    }
+    private LookBase _look;
+
+    /// <summary>
+    /// Picture style on top of the time of day, weather and theme. Classic: Filmic tone mapping
+    /// (keeps colours rich where AgX bleaches bright ground), a touch less exposure, warmer sun,
+    /// blue-tinted shadows, crisper shadow edges, half the haze and a steeper camera.
+    /// </summary>
+    private void ApplyLookStyle()
+    {
+        if (_env == null || _sun == null || !_look.Ready) return;
+        bool classic = Settings.VisualStyle == 0;
+        bool day = Atmosphere.Time == TimeOfDay.Day;
+        _env.TonemapMode = classic ? Godot.Environment.ToneMapper.Filmic : Godot.Environment.ToneMapper.Agx;
+        _env.TonemapExposure = _look.Exposure * (classic ? 0.74f : 1f);
+        _env.AdjustmentSaturation = _look.Saturation * (classic ? 1.12f : 1f);
+        _env.AdjustmentContrast = _look.Contrast * (classic ? 1.07f : 1f);
+        _env.FogDensity = _look.Fog * (classic ? 0.5f : 1f);
+        _env.FogAerialPerspective = classic ? 0.3f : 0.6f;
+        // Shadows pick up the blue of the sky instead of plain grey.
+        _env.AmbientLightSkyContribution = classic ? 0.6f : 1f;
+        _env.AmbientLightColor = Atmosphere.IsNight ? new Color(0.25f, 0.3f, 0.45f) : new Color(0.48f, 0.58f, 0.82f);
+        _env.SsaoIntensity = classic ? 3f : 2.4f;
+        _sun.LightColor = classic && day ? _look.SunColour.Lerp(new Color(1f, 0.87f, 0.68f), 0.5f) : _look.SunColour;
+        _sun.LightEnergy = _look.SunEnergy;
+        if (classic) _sun.ShadowBlur *= 0.6f;
+        CameraRig?.ApplyStyle(classic);
+    }
+
+    private float _baseAmbient = 0.75f;
 
     // ------------------------------------------------------------ dev options
 
@@ -916,7 +1095,7 @@ public partial class GameRoot : Node3D
         var t = World.Terrain;
         var centre = new Vec2(_map.Width / 2f, _map.Height / 2f);
         var order = Enumerable.Range(0, t.TownBuildings.Count)
-            .OrderBy(i => Vec2.Distance(new Vec2(t.TownBuildings[i].X, t.TownBuildings[i].Y), new Vec2(_map.Town.X + 4, _map.Town.Y + _map.Town.H - 4))).ToList();
+            .OrderBy(i => Vec2.Distance(new Vec2(t.TownBuildings[i].X, t.TownBuildings[i].Y), new Vec2(_map.AllTowns.First().X + 4, _map.AllTowns.First().Y + _map.AllTowns.First().H - 4))).ToList();
         var rifle = World.Player(PlayerTeam).Faction.Role("rifle");
         var foeRifle = World.Player(EnemyTeam).Faction.Role("rifle");
         foreach (var (bi, team, def) in new[] { (order[0], PlayerTeam, rifle), (order[1], PlayerTeam, rifle), (order[5], EnemyTeam, foeRifle) })

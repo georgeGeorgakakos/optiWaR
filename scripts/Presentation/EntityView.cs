@@ -40,6 +40,11 @@ public partial class EntityView : Node3D
     private Vector3 _lastTrack;
     private bool _leavesTracks;
 
+    private float _subDepth = 1f;
+
+    /// <summary>An enemy submarine that's submerged: not drawn, can't be picked.</summary>
+    public bool IsHiddenSub => Def.Submarine && !Visible;
+
     public bool Selected
     {
         get => _ring.Visible;
@@ -85,7 +90,7 @@ public partial class EntityView : Node3D
         if (!e.IsBuilding && e.Def.DomainKind == Domain.Land && e.Def.Category != "Infantry")
         {
             v._leavesTracks = true;
-            v._dust = Effects.Dust(e.Def.Radius * 0.9f);
+            v._dust = DustTrail(e.Def.Radius, terrain.Look);
             v._dust.Position = new Vector3(-e.Def.Radius * 0.9f, 0.15f, 0f);
             v.AddChild(v._dust);
         }
@@ -149,7 +154,7 @@ public partial class EntityView : Node3D
             Rank = e.Rank;
             return;
         }
-        if (!Visible) Visible = true;
+        if (!Visible && !Def.Submarine) Visible = true;
         float heading = Mathf.LerpAngle(e.PrevHeading, e.Heading, alpha);
         Vec2 pos = SimConvert.Lerp(e.PrevPos, e.Pos, alpha);
 
@@ -173,6 +178,15 @@ public partial class EntityView : Node3D
                     break;
                 case Domain.Sea:
                     y = Terrain.WaterLevel + Mathf.Sin(_age * 1.6f + _phase) * 0.06f;
+                    if (Def.Submarine)
+                    {
+                        // Submerged: only the top of the sail shows (to its own side); it surfaces when it fires.
+                        bool submerged = _world.Tick > e.RevealedUntil;
+                        _subDepth = Mathf.MoveToward(_subDepth, submerged ? 1f : 0f, delta * 0.8f);
+                        y = Terrain.WaterLevel - 0.12f - 0.5f * _subDepth;
+                        bool hidden = submerged && Team != GameRoot.PlayerTeam && _subDepth > 0.6f;
+                        if (Visible == hidden) Visible = !hidden;
+                    }
                     break;
                 default:
                     y = _terrain.GroundAt(pos);
@@ -216,7 +230,7 @@ public partial class EntityView : Node3D
             Rotation = new Vector3(roll, SimConvert.HeadingToYaw(heading), pitch + RockPitch);
             if (_leavesTracks && IsInsideTree())
             {
-                _dust.Emitting = e.IsMoving;
+                _dust.Emitting = e.IsMoving && _dustOn;
                 if (Position.DistanceTo(_lastTrack) > 0.4f && Battlefield.Instance is { } field)
                 {
                     if (_lastTrack != Vector3.Zero && Position.DistanceTo(_lastTrack) < 3f)

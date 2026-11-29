@@ -1,0 +1,195 @@
+{
+  "name": "Marshlands",
+  "description": "Low wetlands of reed beds, black pools and shallow streams. Infantry wade the fords; tanks must keep to the dykes and two bridges. A fishing town in the middle.",
+  "width": 160,
+  "height": 112,
+  "seed": 1953,
+  "mirror": true,
+  "theme": "wetland",
+  "weather": "Fog",
+  "coast": {
+    "baseY": 400,
+    "amplitude": 0,
+    "frequency": 0.05
+  },
+  "hills": {
+    "amplitude": 0.9,
+    "frequency": 0.06
+  },
+  "bases": [
+    {
+      "team": 1,
+      "x": 22,
+      "y": 56
+    },
+    {
+      "team": 2,
+      "x": 138,
+      "y": 56
+    }
+  ],
+  "lakes": [
+    {
+      "x": 46,
+      "y": 24,
+      "rx": 6,
+      "ry": 4,
+      "wobble": 0.35
+    },
+    {
+      "x": 56,
+      "y": 90,
+      "rx": 8,
+      "ry": 5,
+      "wobble": 0.35
+    },
+    {
+      "x": 80,
+      "y": 56,
+      "rx": 10,
+      "ry": 8,
+      "wobble": 0.3
+    },
+    {
+      "x": 30,
+      "y": 100,
+      "rx": 5,
+      "ry": 3,
+      "wobble": 0.3
+    }
+  ],
+  "rivers": [
+    {
+      "points": [
+        {
+          "x": 46,
+          "y": 26
+        },
+        {
+          "x": 60,
+          "y": 46
+        },
+        {
+          "x": 76,
+          "y": 52
+        }
+      ],
+      "width": 5,
+      "meander": 2,
+      "navigable": false
+    },
+    {
+      "points": [
+        {
+          "x": 56,
+          "y": 88
+        },
+        {
+          "x": 64,
+          "y": 70
+        },
+        {
+          "x": 76,
+          "y": 60
+        }
+      ],
+      "width": 5,
+      "meander": 2,
+      "navigable": false
+    }
+  ],
+  "bridges": [
+    {
+      "x1": 46,
+      "y1": 40,
+      "x2": 60,
+      "y2": 34,
+      "width": 3,
+      "kind": "ford"
+    },
+    {
+      "x1": 54,
+      "y1": 72,
+      "x2": 70,
+      "y2": 76,
+      "width": 4,
+      "kind": "bridge"
+    },
+    {
+      "x1": 80,
+      "y1": 40,
+      "x2": 80,
+      "y2": 72,
+      "width": 4,
+      "kind": "bridge"
+    }
+  ],
+  "forests": [
+    {
+      "x": 20,
+      "y": 30,
+      "r": 3
+    },
+    {
+      "x": 36,
+      "y": 76,
+      "r": 3
+    },
+    {
+      "x": 12,
+      "y": 84,
+      "r": 3
+    }
+  ],
+  "town": {
+    "x": 64,
+    "y": 14,
+    "w": 16,
+    "h": 16
+  },
+  "towns": [
+    {
+      "x": 24,
+      "y": 8,
+      "w": 16,
+      "h": 16
+    }
+  ],
+  "oilWells": [
+    {
+      "x": 33,
+      "y": 46
+    },
+    {
+      "x": 32,
+      "y": 68
+    },
+    {
+      "x": 12,
+      "y": 62
+    },
+    {
+      "x": 40,
+      "y": 62
+    },
+    {
+      "x": 66,
+      "y": 96
+    }
+  ],
+  "oilFields": [
+    {
+      "x": 38,
+      "y": 56,
+      "r": 3
+    },
+    {
+      "x": 70,
+      "y": 40,
+      "r": 3,
+      "amount": 20000
+    }
+  ],
+  "naval": false,
+  "battleDamage": 0.4
+}

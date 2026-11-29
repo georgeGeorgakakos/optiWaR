@@ -1,0 +1,191 @@
+{
+  "name": "Jungle Delta",
+  "description": "Steaming rainforest cut by braided rivers. Dense jungle everywhere, stilt villages on the islands, fords for infantry and few bridges for tanks. Ambush country.",
+  "width": 160,
+  "height": 112,
+  "seed": 2211,
+  "mirror": true,
+  "theme": "jungle",
+  "weather": "Rain",
+  "coast": {
+    "baseY": 102,
+    "amplitude": 3,
+    "frequency": 0.07
+  },
+  "hills": {
+    "amplitude": 1.6,
+    "frequency": 0.06
+  },
+  "bases": [
+    {
+      "team": 1,
+      "x": 22,
+      "y": 56
+    },
+    {
+      "team": 2,
+      "x": 138,
+      "y": 56
+    }
+  ],
+  "rivers": [
+    {
+      "points": [
+        {
+          "x": 80,
+          "y": -6
+        },
+        {
+          "x": 76,
+          "y": 40
+        },
+        {
+          "x": 66,
+          "y": 70
+        },
+        {
+          "x": 60,
+          "y": 106
+        }
+      ],
+      "width": 9,
+      "meander": 2.5
+    },
+    {
+      "points": [
+        {
+          "x": 40,
+          "y": -6
+        },
+        {
+          "x": 44,
+          "y": 30
+        },
+        {
+          "x": 58,
+          "y": 52
+        },
+        {
+          "x": 70,
+          "y": 62
+        }
+      ],
+      "width": 5,
+      "meander": 2,
+      "navigable": false
+    }
+  ],
+  "bridges": [
+    {
+      "x1": 68,
+      "y1": 40,
+      "x2": 92,
+      "y2": 40,
+      "width": 4,
+      "kind": "bridge"
+    },
+    {
+      "x1": 36,
+      "y1": 24,
+      "x2": 52,
+      "y2": 24,
+      "width": 4,
+      "kind": "ford"
+    },
+    {
+      "x1": 50,
+      "y1": 84,
+      "x2": 72,
+      "y2": 86,
+      "width": 3,
+      "kind": "bridge"
+    }
+  ],
+  "forests": [
+    {
+      "x": 14,
+      "y": 20,
+      "r": 8
+    },
+    {
+      "x": 30,
+      "y": 36,
+      "r": 6
+    },
+    {
+      "x": 56,
+      "y": 20,
+      "r": 7
+    },
+    {
+      "x": 28,
+      "y": 84,
+      "r": 8
+    },
+    {
+      "x": 50,
+      "y": 66,
+      "r": 5
+    },
+    {
+      "x": 12,
+      "y": 96,
+      "r": 6
+    },
+    {
+      "x": 64,
+      "y": 96,
+      "r": 4
+    }
+  ],
+  "town": {
+    "x": 40,
+    "y": 88,
+    "w": 16,
+    "h": 16
+  },
+  "towns": [
+    {
+      "x": 62,
+      "y": 8,
+      "w": 16,
+      "h": 16
+    }
+  ],
+  "oilWells": [
+    {
+      "x": 33,
+      "y": 46
+    },
+    {
+      "x": 32,
+      "y": 68
+    },
+    {
+      "x": 12,
+      "y": 62
+    },
+    {
+      "x": 46,
+      "y": 48
+    },
+    {
+      "x": 46,
+      "y": 76
+    }
+  ],
+  "oilFields": [
+    {
+      "x": 38,
+      "y": 56,
+      "r": 3
+    },
+    {
+      "x": 80,
+      "y": 74,
+      "r": 4,
+      "amount": 30000
+    }
+  ],
+  "battleDamage": 0.35
+}

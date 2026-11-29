@@ -5,9 +5,9 @@
 # optiWaR
 
 **A real-time strategy game in the spirit of C&C Generals, created by George Georgakakos with Godot 4.7 and C#.**
-Three factions, six battlefields and a war for oil, fought in a deterministic simulation where every tank can become a hero.
+Three factions, sixteen battlefields in eleven climates and a war for oil, fought in a deterministic simulation where every tank can become a hero.
 
-[![Version](https://img.shields.io/badge/version-0.7.1-f5c457?style=for-the-badge&labelColor=101712)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.11.0-f5c457?style=for-the-badge&labelColor=101712)](CHANGELOG.md)
 [![Godot](https://img.shields.io/badge/Godot-4.7.2%20.NET-478cbf?style=for-the-badge&logo=godotengine&logoColor=white&labelColor=101712)](https://godotengine.org)
 [![C#](https://img.shields.io/badge/C%23%2012-.NET%208-512bd4?style=for-the-badge&logo=dotnet&logoColor=white&labelColor=101712)](https://dotnet.microsoft.com)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-0a7cc1?style=for-the-badge&labelColor=101712)](#-getting-started)
@@ -105,6 +105,20 @@ Each factory builds three units at once and rolls each out the moment it's ready
 <tr>
 <td valign="top">
 
+### ⛰ The ground matters
+**High ground** gives extra range (up to +2.5) and hits harder downhill; firing uphill is weaker. Infantry by **trees, rocks and buildings** take 30% less from bullets, flak and rockets. Paved streets are fast, sand, snow and fords slow.
+
+</td>
+<td valign="top">
+
+### 🌊 Submarines
+Invisible while submerged. A sub shows itself for a few seconds when it fires torpedoes ("Enemy submarine detected"); frigates and destroyers find it with sonar at any time.
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
 ### 🏴 Three factions
 **Helios** (high-tech air power), **Ferrum** (heavy armour) and the new **Sable Front**: guerrillas with technicals, rocket buggies, crop-duster bombers and bomb boats, paid in oil salvaged from every enemy they destroy.
 
@@ -118,6 +132,36 @@ Infantry wade across fords on the stepping stones; tanks and trucks have to find
 </tr>
 </table>
 
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### 🏔 Eleven climates
+Mediterranean islands, autumn river valleys, rainforest, tundra, savanna, Alpine passes, steppe, marsh, a volcano and a besieged city. Each has its own photo-textured ground, trees, grass, water, haze and light. [More ↓](#-battlefields)
+
+</td>
+<td width="50%" valign="top">
+
+### 🎨 Classic look
+A punchy picture in the spirit of 2000s RTS games: rich colours, warm sun, blue-tinted shadows and a steep camera. Prefer softer, photographic light? Switch to **Natural** in Settings → Video.
+
+</td>
+</tr>
+<tr>
+<td colspan="2" valign="top">
+
+### 🕳 Scarred battlefields
+Every map starts marked by earlier fighting: clusters of shell craters, old scorch and burnt-out tanks with their turrets blown off beside them. Shells and bombs dig new craters as you fight.
+
+</td>
+</tr>
+</table>
+
+<div align="center">
+<img src="docs/media/climates.jpg" alt="Six of the new battlefields: Aegean Isles, Volcanic Highlands, Jungle Delta, Savanna Plains, Siberian Tundra and City Siege" width="100%">
+<sub><i>Six of the sixteen battlefields, in-game.</i></sub>
+</div>
+
 <div align="center">
 <img src="docs/media/night-rain.jpg" alt="Night battle in the rain: the town lit by lamps, a garrisoned building under attack" width="100%">
 <sub><i>Night and rain in the town: soldiers hold the buildings (pips over the roof) while armour moves in.</i></sub>
@@ -125,9 +169,27 @@ Infantry wade across fords on the stepping stones; tanks and trucks have to find
 
 ## 🗺 Battlefields
 
-Six skirmish maps. The three new ones have **lakes, rivers, waterfalls, mountains and bridges**: fleets sail from lake to lake and pass under the bridges, fords and white water stop them, and every plateau has a ramp up to it.
+Sixteen skirmish maps across eleven climates, from Aegean islands and autumn river valleys to rainforest, tundra, savanna, a volcano and a besieged city. Many have **lakes, rivers, waterfalls, mountains and bridges**: fleets sail from lake to lake and pass under the bridges, fords and white water stop them, and every plateau has a ramp up to it.
 
 <table>
+<tr>
+<td width="33%" align="center"><img src="docs/media/maps/aegean_isles.png" alt="Aegean Isles map"><br><b>Aegean Isles</b><br><sub>Whitewashed villages on two sun-baked islands, a strait of deep blue sea between them and a causeway bridge in the middle.</sub></td>
+<td width="33%" align="center"><img src="docs/media/maps/rhine_valley.png" alt="Rhine Valley map"><br><b>Rhine Valley</b><br><sub>Autumn in a wide river valley: vineyard hills, three riverside towns and two bridges.</sub></td>
+<td width="33%" align="center"><img src="docs/media/maps/jungle_delta.png" alt="Jungle Delta map"><br><b>Jungle Delta</b> 🌴<br><sub>Steaming rainforest cut by braided rivers.</sub></td>
+</tr>
+<tr>
+<td width="33%" align="center"><img src="docs/media/maps/siberian_tundra.png" alt="Siberian Tundra map"><br><b>Siberian Tundra</b> ❄️<br><sub>Frozen lakes, birch and pine forests and a mining town on the permafrost.</sub></td>
+<td width="33%" align="center"><img src="docs/media/maps/volcanic_highlands.png" alt="Volcanic Highlands map"><br><b>Volcanic Highlands</b> 🌋<br><sub>Black ash fields around a smoking volcano with a crater lake.</sub></td>
+<td width="33%" align="center"><img src="docs/media/maps/savanna_plains.png" alt="Savanna Plains map"><br><b>Savanna Plains</b><br><sub>Golden grassland under a big sky, scattered acacia groves, a winding waterhole river and a trading town in the middle.</sub></td>
+</tr>
+<tr>
+<td width="33%" align="center"><img src="docs/media/maps/alpine_pass.png" alt="Alpine Pass map"><br><b>Alpine Pass</b><br><sub>Snow-capped peaks on both flanks and a green valley pass with two glacier lakes.</sub></td>
+<td width="33%" align="center"><img src="docs/media/maps/steppe_crossroads.png" alt="Steppe Crossroads map"><br><b>Steppe Crossroads</b><br><sub>Endless flat steppe where four farming towns meet at a crossroads.</sub></td>
+<td width="33%" align="center"><img src="docs/media/maps/marshlands.png" alt="Marshlands map"><br><b>Marshlands</b><br><sub>Low wetlands of reed beds, black pools and shallow streams.</sub></td>
+</tr>
+<tr>
+<td width="33%" align="center"><img src="docs/media/maps/city_siege.png" alt="City Siege map"><br><b>City Siege</b> 🏙<br><sub>A big city on a river: blocks of flats, a harbour district and parks, three bridges.</sub></td>
+</tr>
 <tr>
 <td width="33%" align="center"><img src="docs/media/maps/twin_lakes.png" alt="Twin Lakes map"><br><b>Twin Lakes</b><br><sub>Two deep lakes joined by a navigable river, one bridge in the middle, a ford and a footbridge in front of each base.</sub></td>
 <td width="33%" align="center"><img src="docs/media/maps/frostfall.png" alt="Frostfall map"><br><b>Frostfall</b> ❄️<br><sub>A waterfall pours off a frozen plateau into a river and a half-frozen lake. Oil on top, two ramps up.</sub></td>
@@ -153,7 +215,8 @@ Maps are JSON files in `data/maps/`. Besides bases, oil, forests, rocks and a to
 
 | Key | What it makes |
 |---|---|
-| `"theme"` | `temperate`, `snow` or `desert` ground, trees and water |
+| `"theme"` | `temperate`, `snow`, `desert`, `mediterranean`, `autumn`, `jungle`, `tundra`, `volcanic`, `savanna`, `alpine`, `steppe`, `wetland` or `urban` ground, trees, grass and water |
+| `"battleDamage"` | 0 to 1: old craters, scorch and wrecks laid on the map (default 0.5) |
 | `"weather"` | Weather suggested in Skirmish setup (`Snow`, `Rain`, …) |
 | `"lakes"` | `{ x, y, rx, ry, rotation, wobble }`: deep water ships can sail |
 | `"rivers"` | `{ points, width, meander, navigable }`: 8+ wide is navigable; `"navigable": false` makes a shallow stream |
@@ -163,6 +226,11 @@ Maps are JSON files in `data/maps/`. Besides bases, oil, forests, rocks and a to
 
 With `"mirror": true`, everything in the west half is mirrored to the east. `dotnet run --project tests/SimTests` checks that the bases are joined by land, every oil well can be reached and both navies can meet.
 </details>
+
+<div align="center">
+<img src="docs/media/graphics-desert.jpg" alt="Canyon Delta at High quality: clear river shallows over sand, flowing water, dry grass and drifting cloud shadows" width="100%">
+<sub><i>v0.9 graphics on Canyon Delta (High): the river bed shows through the clear shallows, the water flows downstream, dry grass tufts and cloud shadows drift across the sand.</i></sub>
+</div>
 
 ## 🎞 Living battlefield
 
@@ -183,15 +251,18 @@ Everything on the field moves, all of it driven by code (no animation files):
 <summary><b>Everything else in the box</b></summary>
 
 - **Campaign:** 5 missions with objectives (earn oil, survive, destroy the HQ, wipe out the enemy) that unlock in order.
-- **Skirmish:** 6 maps, any of 3 factions, aggressive or defensive AI, 4 difficulty levels, starting oil.
+- **Skirmish:** 16 maps in 11 terrain themes, any of 3 factions, aggressive or defensive AI, 4 difficulty levels, starting oil.
 - **Save and load:** 3 slots plus an autosave every two minutes. A save is the game settings plus your orders; loading replays them through the deterministic simulation.
 - **Generals-style orders:** waypoints, attack-move, guard and escort, force fire on units or ground, scatter, and four stances.
 - **Encyclopedia:** every unit and building turning in 3D with live stats.
 - **Realistic models:** 36 CC BY 4.0 vehicles, aircraft, ships and buildings, sized from their real dimensions.
-- **Look and feel:** photo textures and HDR sky, tank tracks, scorch marks, burning wrecks, dust, muzzle flashes and lights, ships riding the swell, aircraft banking into turns.
+- **Graphics:** Classic or Natural picture style; water with real depth, refraction, shore foam and flowing rivers; wind-swept grass that tanks flatten; drifting cloud shadows; tracks and scorch painted into the ground; dust trails; colour grading per map and time of day; FSR 2, TAA/SMAA, screen-space reflections, global illumination and HDR output in Settings → Video.
+- **Realism touches:** machine guns fire in bursts and overheat, shells ricochet off the front of heavy armour, destroyed derricks leave the well burning, smoke and dust drift with each map's wind, sirens and a radio warning when enemy aircraft approach your base, and deer that bolt from the gunfire.
+- **Look and feel:** photo textures per climate and HDR sky, tank tracks, scorch marks, shell and bomb craters, old wrecks on every map, burning wrecks, dust, muzzle flashes and lights, ships riding the swell, aircraft banking into turns.
 - **Sound:** 3D positional effects with distance muffling and outdoor echo, generated music, radio-filtered announcer.
 - **Languages:** English and Greek.
 - **Quality presets:** Low to Ultra with AMD FSR upscaling, plus an FPS and performance readout.
+- **Fullscreen** by default (borderless or exclusive); **F11** or **Alt+Enter** switches to a window.
 
 </details>
 
@@ -292,7 +363,7 @@ The voices were generated with the open [Kokoro](https://github.com/thewh1teagle
 
 ## 🪖 Order of battle
 
-Three factions, each with 9 structures: Helios fields 12 units, Ferrum 11, the Sable Front 11. Click a faction to open its roster, or explore them in the **[interactive field manual](https://georgegeorgakakos.github.io/optiWaR/)**: unit dossiers, a damage calculator with hit angles and ranks, veterancy, tech trees and the armour matrix.
+Three factions, each with 9 structures: Helios fields 13 units, Ferrum 12, the Sable Front 12. Click a faction to open its roster, or explore them in the **[interactive field manual](https://georgegeorgakakos.github.io/optiWaR/)**: unit dossiers, a damage calculator with hit angles and ranks, veterancy, tech trees and the armour matrix.
 
 <details>
 <summary><b>Helios Directorate</b> — Fast, precise, high-tech. Strong air power and long-range missiles.</summary>
@@ -311,6 +382,7 @@ Three factions, each with 9 structures: Helios fields 12 units, Ferrum 11, the S
 | <img src="docs/media/units/helios_stormwing.png" width="44"> | **Stormwing Bomber** | Aircraft | 1,800 | 320 | Aircraft | Bomb → Ground/Sea | 40.0 | 3.5 | 10 |
 | <img src="docs/media/units/helios_corsair.png" width="44"> | **Corsair Frigate** | Ship | 900 | 320 | Ship | Flak → Air/Sea/Ground | 35.0 | 9.0 | 7 |
 | <img src="docs/media/units/helios_trident.png" width="44"> | **Trident Destroyer** | Ship | 2,200 | 1,000 | Ship | Cannon → Ground/Sea | 30.0 | 17.0 | 4.5 |
+| <img src="docs/media/units/helios_seawolf.png" width="44"> | **Seawolf Submarine** | Submarine | 1,400 | 450 | Ship | Torpedo → Sea | 42.5 | 11.0 | 5.5 |
 
 | | Structure | Cost | HP | Power | Unlocks / role |
 |---|---|--:|--:|--:|---|
@@ -342,6 +414,7 @@ Three factions, each with 9 structures: Helios fields 12 units, Ferrum 11, the S
 | <img src="docs/media/units/ferrum_condor.png" width="44"> | **Condor Heavy Bomber** | Aircraft | 1,900 | 380 | Aircraft | Bomb → Ground/Sea | 40.0 | 3.5 | 9 |
 | <img src="docs/media/units/ferrum_barracuda.png" width="44"> | **Barracuda Frigate** | Ship | 800 | 360 | Ship | Flak → Air/Sea/Ground | 35.6 | 9.0 | 6.5 |
 | <img src="docs/media/units/ferrum_leviathan.png" width="44"> | **Leviathan Battleship** | Ship | 2,800 | 1,200 | Ship | Cannon → Ground/Sea | 32.5 | 17.0 | 3.8 |
+| <img src="docs/media/units/ferrum_shark.png" width="44"> | **Shark Submarine** | Submarine | 1,500 | 520 | Ship | Torpedo → Sea | 40.0 | 11.0 | 4.8 |
 
 | | Structure | Cost | HP | Power | Unlocks / role |
 |---|---|--:|--:|--:|---|
@@ -375,6 +448,7 @@ Guerrilla traits: **salvage** (every enemy unit they destroy pays 20% of its cos
 | <img src="docs/media/units/sable_duster.png" width="44"> | **Crop Duster** | Aircraft | 1,500 | 260 | Aircraft | Bomb → Ground/Sea | 32.9 | 3.5 | 9 |
 | <img src="docs/media/units/sable_bombboat.png" width="44"> | **Bomb Boat** | Ship | 450 | 150 | Ship | Bomb → Sea/Ground · suicide | 520.0 | 1.4 | 9.5 |
 | <img src="docs/media/units/sable_freighter.png" width="44"> | **Armed Freighter** | Ship | 1,800 | 900 | Ship | Rocket → Ground/Sea | 21.9 | 15.0 | 4 |
+| <img src="docs/media/units/sable_midget.png" width="44"> | **Midget Sub** | Submarine | 900 | 300 | Ship | Torpedo → Sea | 34.3 | 8.5 | 6 |
 
 | | Structure | Cost | HP | Power | Unlocks / role |
 |---|---|--:|--:|--:|---|
@@ -411,12 +485,14 @@ Side hits on vehicles and ships ×1.25, rear hits ×1.6 (`armorFacing`).
 ## 🚀 Getting started
 
 1. Install the **.NET 8 SDK** and **Godot 4.7 .NET** (the download labelled *.NET*).
-2. In Godot: **Import** → `project.godot` → **Build** (hammer icon) → **F5**.
+2. In Godot: **Import** → `project.godot` → **Build** (hammer icon) → **F5**. The game opens fullscreen; **F11** switches to a window.
 3. On **Linux** it's the same: Godot 4.7 .NET for Linux plus the .NET 8 SDK (`sudo apt install dotnet-sdk-8.0` on Ubuntu).
 4. If the first build can't find `Godot.NET.Sdk`, add Godot's bundled packages as a NuGet source once:
    ```
    dotnet nuget add source "<your Godot folder>\GodotSharp\Tools\nupkgs" -n GodotOffline
    ```
+
+5. Ground textures or the sky missing (flat-coloured ground)? On Windows run `powershell -ExecutionPolicy Bypass -File .\get-assets.ps1` in the project folder. It downloads every texture listed in `data/terrain_textures.json` from Poly Haven and skips what's already there.
 
 > [!TIP]
 > Keep the project folder out of OneDrive or Dropbox: Godot and the compiler rewrite thousands of files in `.godot/`, `bin/` and `obj/`, and syncing them causes "file in use" build errors.
@@ -439,6 +515,7 @@ Side hits on vehicles and ships ×1.25, rear hits ×1.6 (`armorFacing`).
 | Harvest · Rally point | Tankers → right-click an oil field · factory → right-click the map |
 | Camera | Screen edges, arrow keys, middle-drag, minimap; wheel zoom; **Q/E** rotate; **Home** reset |
 | Menu | **Esc** |
+| Fullscreen | **F11** or **Alt+Enter** (window ↔ fullscreen); mode in Settings → Video |
 
 <details>
 <summary><b>How to play</b></summary>
@@ -517,7 +594,7 @@ docs/                        this README's media and the field manual website (G
 ## 🧪 Tests
 
 ```bash
-dotnet run --project tests/SimTests -c Release                     # 23 test groups incl. 4 full AI wars, map access, crossings, veterancy, replays and garrisons
+dotnet run --project tests/SimTests -c Release                     # 25 test groups incl. 4 full AI wars, map access, crossings, high ground and cover, submarines, veterancy, replays and garrisons
 godot --headless --path . res://scenes/Main.tscn -- --autotest     # a full AI-vs-AI war inside Godot
 ```
 
@@ -535,6 +612,7 @@ godot --headless --path . res://scenes/Main.tscn -- --autotest     # a full AI-v
 | `--alert-at=X,Y` | Show alert pings on the minimap |
 | `--export-icons=DIR` | Save every unit and building portrait as PNG (used by the field manual) |
 | `--select=army\|factory\|hq` `--tab=Vehicle` `--focus=X,Y` `--ghost=ID` `--pause` `--quality=0-3` | Set up the shot |
+| `--fullscreen` `--windowed` | Display mode for this run only |
 | `--map=NAME` `--view=DISTANCE,YAW,PITCH` | Pick the map (file name in `data/maps`) and the camera angle |
 | `--stage=tanks\|naval\|build\|waterfall` | Staged scenes for the animation clips (record with `--write-movie`) |
 </details>
@@ -544,7 +622,7 @@ godot --headless --path . res://scenes/Main.tscn -- --autotest     # a full AI-v
 1. Install the Godot 4.7.2 .NET export templates once (Editor → Manage Export Templates).
 2. Run `./build-release.ps1` (add `-Godot "C:\path\to\Godot_v4.7.2-stable_mono_win64.exe"` if Godot isn't on PATH).
 3. For Linux, run `./build-release.ps1 -Platform Linux` (from Windows, or with `pwsh` on Linux).
-4. Upload `build/optiWaR-v0.7.1-windows.zip` and `build/optiWaR-v0.7.1-linux.zip` to a GitHub Release.
+4. Upload `build/optiWaR-v0.11.0-windows.zip` and `build/optiWaR-v0.11.0-linux.zip` to a GitHub Release.
 
 The field manual is a single page in `docs/`. Turn it on in **Settings → Pages → Deploy from a branch → `/docs`**. After changing `rules.json`, run `./update-field-manual.ps1` to refresh it.
 

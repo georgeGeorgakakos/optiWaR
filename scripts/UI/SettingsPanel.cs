@@ -23,13 +23,31 @@ public partial class SettingsPanel : PanelContainer
 
         // ---- Video
         var video = Page(tabs, Lang.T("VIDEO"));
-        video.AddChild(Toggle(Lang.T("Fullscreen"), Settings.Fullscreen, v => { Settings.Fullscreen = v; Settings.Apply(); }));
+        video.AddChild(Choice(Lang.T("Display mode") + "  (F11)", Array.ConvertAll(Settings.DisplayModes, Lang.T), Settings.DisplayMode,
+            i => { Settings.DisplayMode = i; Settings.Save(); Settings.Apply(); }));
         video.AddChild(Toggle(Lang.T("Vertical sync"), Settings.VSync, v => { Settings.VSync = v; Settings.Apply(); }));
         int sizeIndex = Math.Max(0, Array.IndexOf(Settings.WindowSizes, Settings.WindowSize));
         video.AddChild(Choice(Lang.T("Window size"), Array.ConvertAll(Settings.WindowSizes, s => $"{s.X} × {s.Y}"), sizeIndex,
             i => { Settings.WindowSize = Settings.WindowSizes[i]; Settings.Save(); Settings.Apply(); }));
         video.AddChild(Choice(Lang.T("Graphics quality"), Array.ConvertAll(Settings.QualityNames, Lang.T), Settings.Quality, i => Settings.SetQuality(i)));
         video.AddChild(Note("Low and Medium draw the 3D scene at a lower resolution and sharpen it (FSR): much faster, slightly softer."));
+        video.AddChild(Note("Advanced (\"Auto\" follows the quality setting):"));
+        video.AddChild(Choice(Lang.T("Anti-aliasing"), Array.ConvertAll(Settings.AntiAliasingNames, Lang.T), Settings.AntiAliasing,
+            i => { Settings.AntiAliasing = i; Settings.GraphicsChanged(); }));
+        video.AddChild(Choice(Lang.T("Upscaling"), Array.ConvertAll(Settings.UpscalerNames, Lang.T), Settings.Upscaler,
+            i => { Settings.Upscaler = i; Settings.GraphicsChanged(); }));
+        int scaleIndex = Math.Max(0, Array.FindIndex(Settings.RenderScales, r => Mathf.IsEqualApprox(r.value, Settings.RenderScale)));
+        video.AddChild(Choice(Lang.T("Render scale"), Array.ConvertAll(Settings.RenderScales, r => Lang.T(r.name)), scaleIndex,
+            i => { Settings.RenderScale = Settings.RenderScales[i].value; Settings.GraphicsChanged(); }));
+        video.AddChild(Choice(Lang.T("Reflections"), Array.ConvertAll(Settings.AutoOnOff, Lang.T), Settings.Reflections,
+            i => { Settings.Reflections = i; Settings.GraphicsChanged(); }));
+        video.AddChild(Choice(Lang.T("Global illumination"), Array.ConvertAll(Settings.AutoOnOff, Lang.T), Settings.GlobalIllumination,
+            i => { Settings.GlobalIllumination = i; Settings.GraphicsChanged(); }));
+        video.AddChild(Choice(Lang.T("Picture style"), Array.ConvertAll(Settings.VisualStyles, Lang.T), Settings.VisualStyle,
+            i => { Settings.VisualStyle = i; Settings.GraphicsChanged(); }));
+        video.AddChild(Toggle(Lang.T("Colour grading"), Settings.ColourGrading, v => { Settings.ColourGrading = v; Settings.GraphicsChanged(); }));
+        if (Settings.HdrSupported)
+            video.AddChild(Toggle(Lang.T("HDR output"), Settings.Hdr, v => { Settings.Hdr = v; Settings.GraphicsChanged(); }));
 
         // ---- Audio
         var audio = Page(tabs, Lang.T("AUDIO"));

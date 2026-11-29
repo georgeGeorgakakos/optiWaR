@@ -11,8 +11,8 @@ namespace Rts.Sim;
 /// </summary>
 public sealed class SaveGame
 {
-    /// <summary>3 = v0.7.0 rules (fords for infantry, deep-draft ships). Older files may play back differently.</summary>
-    public int Version { get; set; } = 3;
+    /// <summary>4 = v0.8.0 rules (high ground, cover, terrain speed, submarines). Older files may play back differently.</summary>
+    public int Version { get; set; } = 4;
     public string Name { get; set; } = "";
     public string SavedAt { get; set; } = "";
     public string Map { get; set; } = "";

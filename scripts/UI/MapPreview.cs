@@ -52,23 +52,19 @@ public static class MapPreview
     /// <summary>Map colours shared by the menu preview and the minimap, per terrain theme.</summary>
     public static Color CellColour(Terrain t, int x, int y, float h, float shade)
     {
-        var grass = t.Theme switch
-        {
-            "snow" => new Color(0.86f, 0.89f, 0.93f),
-            "desert" => new Color(0.74f, 0.6f, 0.4f),
-            _ => new Color(0.3f, 0.4f, 0.18f),
-        };
+        var look = Rts.Presentation.ThemeLook.For(t.Theme);
+        var grass = look.MapGrass;
         return t.TypeAt(x, y) switch
         {
-            CellType.Water => new Color(0.08f, 0.22f, 0.32f).Lerp(new Color(0.03f, 0.1f, 0.18f), Mathf.Clamp(-h / 4f, 0f, 1f)),
+            CellType.Water => look.LavaLakes ? new Color(0.85f, 0.32f, 0.08f) : new Color(0.08f, 0.22f, 0.32f).Lerp(new Color(0.03f, 0.1f, 0.18f), Mathf.Clamp(-h / 4f, 0f, 1f)),
             CellType.Falls => new Color(0.75f, 0.86f, 0.92f),
             CellType.Bridge => new Color(0.55f, 0.42f, 0.3f),
             CellType.Ford => new Color(0.36f, 0.5f, 0.56f),
-            CellType.Beach => t.Theme == "snow" ? new Color(0.78f, 0.78f, 0.76f) : new Color(0.72f, 0.65f, 0.47f),
-            CellType.Forest => t.Theme == "desert" ? new Color(0.36f, 0.36f, 0.16f) : new Color(0.13f, 0.24f, 0.11f),
+            CellType.Beach => look.MapBeach,
+            CellType.Forest => look.MapForest,
             CellType.Rock => new Color(0.45f, 0.44f, 0.41f),
-            CellType.Mountain => (t.Theme == "desert" ? new Color(0.5f, 0.33f, 0.22f) : new Color(0.36f, 0.33f, 0.31f)).Lightened(Mathf.Clamp(h * 0.03f, 0f, 0.3f)),
-            CellType.Town => new Color(0.55f, 0.47f, 0.42f),
+            CellType.Mountain => look.MapMountain.Lightened(Mathf.Clamp(h * 0.03f, 0f, 0.3f)),
+            CellType.Town => look.MapTown,
             CellType.OilField => new Color(0.06f, 0.05f, 0.04f),
             CellType.OilWell => new Color(0.95f, 0.75f, 0.2f),
             _ => (grass * shade).Lightened(Mathf.Clamp(h * 0.04f, -0.2f, 0.25f)),

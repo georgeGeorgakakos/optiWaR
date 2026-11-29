@@ -4,16 +4,81 @@
   // "name" appearing in the file name, plus a map keyword:
   //   colour:  _diff  _diffuse  _albedo  _color  _basecolor
   //   normal:  _nor_gl  _normalgl   (DirectX normals _nor_dx / _normaldx also work)
-  // Missing layers fall back to the built-in procedural look.
+  // Missing layers fall back to the built-in procedural look in the theme's colours.
   //   scale  = metres (map cells) covered by one repeat of the texture
   //   tint   = colour multiplier, to make photos from different sources match
   //   normal = bump strength
+  // get-assets.ps1 downloads every texture named here (Poly Haven, CC0).
   "layers": {
     "grass":    { "name": "leafy_grass",        "scale": 8,  "tint": [0.86, 0.98, 0.78],  "normal": 0.8 },
     "dirt":     { "name": "forrest_ground_01",  "scale": 6,  "tint": [0.9, 0.9, 0.9],  "normal": 1.0 },
     "sand":     { "name": "coast_sand_01",      "scale": 6,  "tint": [1.0, 1.0, 1.0],  "normal": 0.7 },
     "rock":     { "name": "aerial_ground_rock", "scale": 9,  "tint": [1.0, 1.0, 1.0],  "normal": 1.2 },
     "pavement": { "name": "concrete_rock_path", "scale": 5,  "tint": [0.95, 0.95, 0.95], "normal": 0.8 },
-    "oil":      { "name": "burned_ground_01",   "scale": 5,  "tint": [0.45, 0.42, 0.40], "normal": 0.8 }
+    "oil":      { "name": "burned_ground_01",   "scale": 5,  "tint": [0.45, 0.42, 0.40], "normal": 0.8 },
+    "snow":     { "name": "snow_02",            "scale": 7,  "tint": [1.0, 1.0, 1.0],  "normal": 0.6 }
+  },
+  // Layers a map theme replaces. Anything not listed uses "layers" above.
+  "themes": {
+    "mediterranean": {
+      "grass": { "name": "dry_ground_rocks",         "scale": 8,  "tint": [1.0, 0.97, 0.9],  "normal": 0.9 },
+      "dirt":  { "name": "red_laterite_soil_stones", "scale": 6,  "tint": [0.95, 0.9, 0.85], "normal": 1.0 },
+      "sand":  { "name": "coast_sand_02",            "scale": 6,  "tint": [1.05, 1.02, 0.96], "normal": 0.7 },
+      "rock":  { "name": "rock_boulder_dry",         "scale": 8,  "tint": [1.0, 1.0, 1.0],  "normal": 1.2 }
+    },
+    "autumn": {
+      "grass": { "name": "leafy_grass",       "scale": 8,  "tint": [0.98, 0.9, 0.62], "normal": 0.8 },
+      "dirt":  { "name": "forest_leaves_02",  "scale": 5,  "tint": [1.0, 1.0, 1.0],   "normal": 1.0 },
+      "sand":  { "name": "gravelly_sand",     "scale": 6,  "tint": [0.9, 0.9, 0.88],  "normal": 0.8 },
+      "rock":  { "name": "rock_pitted_mossy", "scale": 8,  "tint": [1.0, 1.0, 1.0],   "normal": 1.2 }
+    },
+    "jungle": {
+      "grass": { "name": "leafy_grass",    "scale": 7,  "tint": [0.5, 0.82, 0.4],   "normal": 0.9 },
+      "dirt":  { "name": "forest_floor",   "scale": 5,  "tint": [0.85, 0.9, 0.8],   "normal": 1.1 },
+      "sand":  { "name": "red_mud_stones", "scale": 6,  "tint": [0.95, 0.9, 0.85],  "normal": 1.0 },
+      "rock":  { "name": "mossy_rock",     "scale": 8,  "tint": [0.9, 1.0, 0.9],    "normal": 1.2 }
+    },
+    "tundra": {
+      "grass": { "name": "brown_mud_dry",     "scale": 7,  "tint": [0.85, 0.85, 0.82], "normal": 0.8 },
+      "rock":  { "name": "rock_face_03",      "scale": 9,  "tint": [0.95, 0.97, 1.0],  "normal": 1.2 },
+      "snow":  { "name": "snow_field_aerial", "scale": 14, "tint": [1.0, 1.0, 1.0],    "normal": 0.7 }
+    },
+    "volcanic": {
+      "grass": { "name": "rocky_terrain_02",     "scale": 9,  "tint": [0.5, 0.48, 0.47], "normal": 1.0 },
+      "dirt":  { "name": "burned_ground_01",     "scale": 6,  "tint": [0.75, 0.72, 0.7], "normal": 0.9 },
+      "sand":  { "name": "gravelly_sand",        "scale": 6,  "tint": [0.42, 0.4, 0.4],  "normal": 0.9 },
+      "rock":  { "name": "rock_boulder_cracked", "scale": 8,  "tint": [1.0, 1.0, 1.0],   "normal": 1.3 }
+    },
+    "savanna": {
+      "grass": { "name": "dry_ground_01",            "scale": 8,  "tint": [1.08, 0.96, 0.74], "normal": 0.8 },
+      "dirt":  { "name": "red_laterite_soil_stones", "scale": 6,  "tint": [1.0, 0.95, 0.9],   "normal": 1.0 },
+      "sand":  { "name": "red_dirt_mud_01",          "scale": 6,  "tint": [1.0, 1.0, 1.0],    "normal": 0.8 },
+      "rock":  { "name": "rock_boulder_dry",         "scale": 8,  "tint": [1.0, 0.95, 0.88],  "normal": 1.2 }
+    },
+    "alpine": {
+      "grass": { "name": "leafy_grass",       "scale": 8,  "tint": [0.8, 1.04, 0.68], "normal": 0.8 },
+      "dirt":  { "name": "forest_floor",      "scale": 5,  "tint": [0.9, 0.9, 0.9],   "normal": 1.0 },
+      "sand":  { "name": "river_small_rocks", "scale": 5,  "tint": [1.0, 1.0, 1.0],   "normal": 1.0 },
+      "rock":  { "name": "rock_face",         "scale": 10, "tint": [1.0, 1.0, 1.0],   "normal": 1.3 }
+    },
+    "steppe": {
+      "grass": { "name": "aerial_grass_rock", "scale": 12, "tint": [1.08, 1.0, 0.78], "normal": 0.8 },
+      "dirt":  { "name": "dirt_aerial_02",    "scale": 10, "tint": [1.0, 1.0, 1.0],   "normal": 0.9 },
+      "sand":  { "name": "gravelly_sand",     "scale": 6,  "tint": [1.0, 1.0, 1.0],   "normal": 0.8 },
+      "rock":  { "name": "rocks_ground_05",   "scale": 8,  "tint": [1.0, 1.0, 1.0],   "normal": 1.2 }
+    },
+    "wetland": {
+      "grass": { "name": "leafy_grass",         "scale": 8,  "tint": [0.72, 0.84, 0.55], "normal": 0.8 },
+      "dirt":  { "name": "brown_mud_leaves_01", "scale": 5,  "tint": [0.9, 0.9, 0.9],    "normal": 1.0 },
+      "sand":  { "name": "brown_mud_02",        "scale": 5,  "tint": [0.9, 0.9, 0.9],    "normal": 1.0 },
+      "rock":  { "name": "mossy_rock",          "scale": 8,  "tint": [0.9, 1.0, 0.9],    "normal": 1.2 }
+    },
+    "urban": {
+      "grass":    { "name": "leafy_grass", "scale": 7,  "tint": [0.7, 0.94, 0.6],   "normal": 0.7 },
+      "dirt":     { "name": "park_dirt",   "scale": 5,  "tint": [1.0, 1.0, 1.0],    "normal": 0.9 },
+      "sand":     { "name": "gravel_road", "scale": 5,  "tint": [1.0, 1.0, 1.0],    "normal": 0.9 },
+      "rock":     { "name": "rock_ground", "scale": 8,  "tint": [1.0, 1.0, 1.0],    "normal": 1.1 },
+      "pavement": { "name": "asphalt_02",  "scale": 6,  "tint": [0.95, 0.95, 0.95], "normal": 0.7 }
+    }
   }
 }

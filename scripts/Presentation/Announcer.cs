@@ -34,6 +34,8 @@ public static class Announcer
         ["mission_accomplished"] = ("Mission accomplished.", "Η αποστολή ολοκληρώθηκε.", 9, 0f),
         ["mission_failed"] = ("Mission failed.", "Η αποστολή απέτυχε.", 9, 0f),
         ["replay_started"] = ("Replay started.", "Έναρξη επανάληψης.", 3, 0f),
+        ["air_raid"] = ("Enemy aircraft approaching!", "Εχθρικά αεροσκάφη πλησιάζουν!", 5, 40f),
+        ["submarine_detected"] = ("Enemy submarine detected.", "Εντοπίστηκε εχθρικό υποβρύχιο.", 4, 30f),
     };
 
     private static AudioStreamPlayer _player;

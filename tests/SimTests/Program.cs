@@ -28,6 +28,7 @@ public static class Program
         if (args.Length > 0 && args[0] == "balance") { Balance(args[1], args[2]); return 0; }
         if (args.Length > 1 && args[0] == "make-replays") { MakeReplays(args[1]); return 0; }
         if (args.Length > 2 && args[0] == "dump-map") { DumpMap(args[1], args[2]); return 0; }
+        if (args.Length > 1 && args[0] == "check-maps") { _data = GameData.FromJson(File.ReadAllText(Path.Combine(FindProjectRoot(), "data", "rules.json"))); Run("Maps in " + args[1], () => MapAccessIn(args[1])); return _failures == 0 ? 0 : 1; }
 
         Run("Rules data is complete for both factions", RulesComplete);
         Run("Coastal map is fair and playable", MapIsPlayable);
@@ -44,6 +45,8 @@ public static class Program
         Run("AI vs AI: Ferrum vs Sable ends in victory", () => FullWar("ferrum", "sable"));
         Run("Sable Front: salvage and bomb boats", SableTraits);
         Run("Crossings: infantry wade fords, tanks need bridges, big ships need deep water", Crossings);
+        Run("Battlefield: high ground, cover, terrain speed, overheating", BattlefieldEffects);
+        Run("Submarines: hidden until they fire, hunted by sonar", Submarines);
         Run("Simulation is deterministic", Determinism);
         Run("Save and load replays the same battle", SaveAndLoad);
         Run("Maps: land routes, crossings and navigable water", MapAccess);
@@ -464,9 +467,11 @@ public static class Program
     /// a side off), bridges carry land units and let ships through, fords stop ships, and every
     /// base has navigable water in shipyard range that connects to the enemy's water.
     /// </summary>
-    private static void MapAccess()
+    private static void MapAccess() => MapAccessIn(Path.Combine(FindProjectRoot(), "data", "maps"));
+
+    private static void MapAccessIn(string dir)
     {
-        foreach (var file in Directory.GetFiles(Path.Combine(FindProjectRoot(), "data", "maps"), "*.json"))
+        foreach (var file in Directory.GetFiles(dir, "*.json"))
         {
             var map = MapDef.FromJson(File.ReadAllText(file));
             if (map.Bases == null || map.Bases.Count < 2) continue;
@@ -490,7 +495,7 @@ public static class Program
             }
             var w0 = NearWater(map.Bases[0]);
             var w1 = NearWater(map.Bases[1]);
-            if (map.Lakes.Count + map.Rivers.Count > 0)
+            if (map.Naval && map.Lakes.Count + map.Rivers.Count > 0)
             {
                 Check(w0.Count > 0 && w0.Overlaps(w1), $"{map.Name}: both navies reach the same water");
                 var d0 = Near(map.Bases[0], deep);
@@ -511,7 +516,7 @@ public static class Program
             }
             Console.WriteLine($"    {map.Name}: {t.Theme}, {mountain} mountain cells, {bridges} bridge ({bridgeSea} navigable), {fords} ford, {falls} white-water cells, land areas {land.Where(c => c >= 0).Distinct().Count()}, water bodies {sea.Where(c => c >= 0).Distinct().Count()}");
             int planned = map.Bridges.Count(b => !b.IsFord);
-            if (planned > 0) Check(bridges > 0 && bridgeSea > 0, $"{map.Name}: bridges are walkable and ships pass under them");
+            if (planned > 0 && map.Naval) Check(bridges > 0 && bridgeSea > 0, $"{map.Name}: bridges are walkable and ships pass under them");
             if (map.Bridges.Any(b => b.IsFord))
             {
                 bool feet = true, wheels = false;
@@ -578,6 +583,96 @@ public static class Program
         StepSeconds(sea, 20);
         Check(!boat.Alive, "the bomb boat is destroyed by its own charge");
         Check(!frigate.Alive || frigate.Hp < hp * 0.2f, $"the frigate is sunk or crippled ({MathF.Max(0, frigate.Hp):0}/{hp:0})");
+    }
+
+    private static void BattlefieldEffects()
+    {
+        var map = MapDef.FromJson(File.ReadAllText(Path.Combine(FindProjectRoot(), "data", "maps", "frostfall.json")));
+        var w = new World(_data, map, new[] { (1, "helios"), (2, "ferrum") });
+        var t = w.Terrain;
+        // The plateau top (oil field in the middle) versus the valley floor.
+        Vec2 top = new(80, 12), low = new(30, 60);
+        Check(t.HeightAt(top) > t.HeightAt(low) + 4f, $"plateau is high ground ({t.HeightAt(top):0.0} vs {t.HeightAt(low):0.0})");
+        var gunTop = w.SpawnUnit(_data.Entity("helios_paladin"), 1, top);
+        var gunLow = w.SpawnUnit(_data.Entity("helios_paladin"), 1, low);
+        var range = typeof(World).GetMethod("RangeOf", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+        float rTop = (float)range.Invoke(w, new object[] { gunTop, gunTop.Def.WeaponDef });
+        float rLow = (float)range.Invoke(w, new object[] { gunLow, gunLow.Def.WeaponDef });
+        Check(rTop > rLow + 1.5f, $"a tank on the plateau outranges one in the valley ({rTop:0.0} vs {rLow:0.0})");
+
+        // Cover: the same rifle burst hurts a soldier by the trees less than one in the open.
+        var g = new World(_data, _map, new[] { (1, "helios"), (2, "ferrum") });
+        Vec2? wood = null, open = null;
+        for (int y = 2; y < _map.Height - 2 && (wood == null || open == null); y++)
+        for (int x = 2; x < _map.Width - 2; x++)
+        {
+            var c = new Vec2(x + 0.5f, y + 0.5f);
+            if (!g.FootGrid.IsWalkable(c)) continue;
+            if (wood == null && g.Terrain.CoverAt(c) && g.Terrain.TypeAt(x, y) == CellType.Grass) wood = c;
+            if (open == null && !g.Terrain.CoverAt(c) && MathF.Abs(g.Terrain.HeightAt(c) - (wood != null ? g.Terrain.HeightAt(wood.Value) : 0.4f)) < 0.3f && x > 20) open = c;
+        }
+        var a = g.SpawnUnit(_data.Entity("ferrum_conscript"), 2, wood.Value);
+        var b = g.SpawnUnit(_data.Entity("ferrum_conscript"), 2, open.Value);
+        var dmg = typeof(World).GetMethod("GroundMultiplier", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+        var shooter = g.SpawnUnit(_data.Entity("helios_ranger"), 1, wood.Value + new Vec2(3, 0));
+        float mA = (float)dmg.Invoke(g, new object[] { shooter, a, shooter.Def.WeaponDef });
+        float mB = (float)dmg.Invoke(g, new object[] { shooter, b, shooter.Def.WeaponDef });
+        Check(a.Pos.X > 0 && mA < mB * 0.8f, $"infantry by the trees take less rifle damage ({mA:0.00}× vs {mB:0.00}×)");
+
+        // Terrain speed: roads in town are faster than sand.
+        float town = 0, sand = 0;
+        for (int y = 0; y < _map.Height; y++)
+        for (int x = 0; x < _map.Width; x++)
+        {
+            if (g.Terrain.TypeAt(x, y) == CellType.Town) town = g.Terrain.SpeedAt(new Vec2(x + 0.5f, y + 0.5f), false);
+            if (g.Terrain.TypeAt(x, y) == CellType.Beach) sand = g.Terrain.SpeedAt(new Vec2(x + 0.5f, y + 0.5f), false);
+        }
+        Check(town > 1f && sand < 1f, $"vehicles are faster on paved streets ({town:0.00}×) than on sand ({sand:0.00}×)");
+
+        // Overheating: a technical fires a burst, then pauses.
+        var h = new World(_data, _map, new[] { (1, "sable"), (2, "helios") });
+        var tech = h.SpawnUnit(_data.Entity("sable_technical"), 1, new Vec2(40, 30));
+        var target = h.SpawnUnit(_data.Entity("helios_paladin"), 2, new Vec2(45, 30));
+        h.Issue(new StanceCommand(2, new[] { target.Id }, Stance.HoldFire));
+        var times = new List<int>();
+        for (int i = 0; i < 8 * World.TicksPerSecond; i++)
+        {
+            h.Step();
+            times.AddRange(h.Events.Where(e => e.Type == SimEventType.Shot && e.EntityId == tech.Id).Select(_ => h.Tick));
+        }
+        int longestGap = times.Zip(times.Skip(1), (p, q) => q - p).DefaultIfEmpty(0).Max();
+        Check(times.Count >= 12 && longestGap >= (int)(1.5f * World.TicksPerSecond), $"the machine gun fires bursts with cool-down pauses ({times.Count} shots, longest pause {longestGap / (float)World.TicksPerSecond:0.0}s)");
+    }
+
+    private static void Submarines()
+    {
+        var w = new World(_data, _map, new[] { (1, "helios"), (2, "ferrum") });
+        var water = Enumerable.Range(0, _map.Width * _map.Height).Select(i => (x: i % _map.Width, y: i / _map.Width))
+            .First(c => c.x > 50 && c.x < 110 && w.Terrain.IsDeepNavigable(c.x, c.y) && w.Terrain.IsDeepNavigable(c.x + 8, c.y));
+        var at = new Vec2(water.x + 0.5f, water.y + 0.5f);
+        var sub = w.SpawnUnit(_data.Entity("ferrum_shark"), 2, at);
+        var bomber = w.SpawnUnit(_data.Entity("helios_vuh90"), 1, at + new Vec2(3, -2));
+        var frigate = w.SpawnUnit(_data.Entity("helios_corsair"), 1, at + new Vec2(7, 0));
+        w.Issue(new StanceCommand(2, new[] { sub.Id }, Stance.HoldFire));
+        StepSeconds(w, 3);
+        Check(bomber.TargetId != sub.Id, "a gunship can't see a submerged submarine");
+        Check(frigate.TargetId == sub.Id, "a frigate finds it with sonar");
+
+        // A submarine that fires is seen by everyone for a few seconds.
+        var w2 = new World(_data, _map, new[] { (1, "helios"), (2, "ferrum") });
+        var sub2 = w2.SpawnUnit(_data.Entity("ferrum_shark"), 2, at);
+        var victim = w2.SpawnUnit(_data.Entity("helios_trident"), 1, at + new Vec2(8, 0));
+        var heli = w2.SpawnUnit(_data.Entity("helios_vuh90"), 1, at + new Vec2(2, -2));
+        w2.Issue(new StanceCommand(1, new[] { victim.Id }, Stance.HoldFire));
+        bool fired = false, heliEngaged = false;
+        for (int i = 0; i < 12 * World.TicksPerSecond; i++)
+        {
+            w2.Step();
+            if (w2.Events.Any(e => e.Type == SimEventType.Shot && e.EntityId == sub2.Id)) fired = true;
+            if (fired && w2.Events.Any(e => e.Type == SimEventType.Shot && e.EntityId == heli.Id && e.OtherId == sub2.Id)) heliEngaged = true;
+        }
+        Check(fired && victim.Hp < victim.Def.MaxHp, "the submarine torpedoes the destroyer");
+        Check(heliEngaged, "after firing, the submarine is visible and the gunship attacks it");
     }
 
     private static void Crossings()

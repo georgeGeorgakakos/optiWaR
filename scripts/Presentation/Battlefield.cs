@@ -145,11 +145,123 @@ public partial class Battlefield : Node3D
         _temporary.Add((d, _time, life));
     }
 
-    /// <summary>Small crater where a shell or bomb hit the ground.</summary>
+    /// <summary>
+    /// Crater where a shell or bomb hit the ground: a dark blasted bowl with a ring of thrown-up
+    /// earth (the normal map makes it read as a dent). Bomb craters stay for the whole battle.
+    /// </summary>
     public void AddCrater(Vector3 at, float radius)
     {
         if (Rts.UI.Settings.Quality == 0) return;
-        AddScorch(at, radius, 50f);
+        bool lasting = radius >= 1.2f;
+        if (lasting) { AddLastingCrater(at, radius); return; }
+        if (_decals >= MaxDecals) RemoveOldestDecal();
+        _decals++;
+        var d = CraterDecal(at, radius, GD.Randf() * 360f);
+        AddChild(d);
+        _temporary.Add((d, _time, 90f));
+    }
+
+    private int _lasting;
+
+    /// <summary>Adds a node that stays for the whole battle (old wrecks from map battle damage).</summary>
+    public void AddLasting(Node3D node) => AddChild(node);
+    private const int MaxLasting = 220;
+
+    /// <summary>A crater that stays for the rest of the battle (also used for the map's old craters).</summary>
+    public void AddLastingCrater(Vector3 at, float radius, float yawDegrees = -1f)
+    {
+        if (_lasting >= MaxLasting) return;
+        _lasting++;
+        AddChild(CraterDecal(at, radius, yawDegrees < 0f ? GD.Randf() * 360f : yawDegrees));
+    }
+
+    /// <summary>An old scorch mark that never fades (map battle damage).</summary>
+    public void AddLastingScorch(Vector3 at, float radius, float yawDegrees)
+    {
+        if (_lasting >= MaxLasting) return;
+        _lasting++;
+        EnsureScorch();
+        AddChild(new Decal
+        {
+            TextureAlbedo = _scorchAlb,
+            TextureOrm = _scorchOrm,
+            Size = new Vector3(radius * 2f, 3f, radius * 2f),
+            Position = new Vector3(at.X, _terrain.GroundAt(new Vec2(at.X, at.Z)), at.Z),
+            RotationDegrees = new Vector3(0, yawDegrees, 0),
+            UpperFade = 0.3f,
+            LowerFade = 0.3f,
+            AlbedoMix = 0.7f,
+        });
+    }
+
+    private Decal CraterDecal(Vector3 at, float radius, float yaw)
+    {
+        EnsureCrater();
+        return new Decal
+        {
+            TextureAlbedo = _craterAlb,
+            TextureNormal = _craterNor,
+            TextureOrm = _scorchOrm,
+            Size = new Vector3(radius * 2.4f, 3f, radius * 2.4f),
+            Position = new Vector3(at.X, _terrain.GroundAt(new Vec2(at.X, at.Z)), at.Z),
+            RotationDegrees = new Vector3(0, yaw, 0),
+            UpperFade = 0.3f,
+            LowerFade = 0.3f,
+        };
+    }
+
+    private static Texture2D _craterAlb, _craterNor;
+
+    /// <summary>Procedural crater: charred centre, churned earth, a raised lighter rim and spatter.</summary>
+    private static void EnsureCrater()
+    {
+        if (_craterAlb != null) return;
+        EnsureScorch();
+        const int size = 128;
+        var noise = new FastNoiseLite { Seed = 73, Frequency = 0.07f, FractalOctaves = 3 };
+        var rays = new FastNoiseLite { Seed = 9, Frequency = 0.9f };
+        var alb = Image.CreateEmpty(size, size, false, Image.Format.Rgba8);
+        var hgt = new float[size * size];
+        for (int y = 0; y < size; y++)
+        for (int x = 0; x < size; x++)
+        {
+            float dx = (x - size / 2f) / (size / 2f), dy = (y - size / 2f) / (size / 2f);
+            float n = noise.GetNoise2D(x, y);
+            float d = Mathf.Sqrt(dx * dx + dy * dy) * (1f + n * 0.18f);
+            float ang = Mathf.Atan2(dy, dx);
+            float spatter = Mathf.Clamp(rays.GetNoise1D(ang * 20f) * 0.8f + 0.35f, 0f, 1f);
+            // Height: bowl inside 0.55, rim peak at ~0.62, fading out by ~0.95.
+            float h = d < 0.6f ? -Mathf.Cos(d / 0.6f * Mathf.Pi * 0.5f) * 0.9f + 0.25f * (d / 0.6f)
+                     : Mathf.Max(0f, 0.25f * (1f - (d - 0.6f) / 0.35f));
+            hgt[y * size + x] = h;
+            Color c;
+            float a;
+            if (d < 0.6f)
+            {
+                c = new Color(0.05f, 0.042f, 0.035f).Lerp(new Color(0.16f, 0.12f, 0.08f), Mathf.Clamp(d / 0.6f + n * 0.3f, 0f, 1f));
+                a = 0.95f;
+            }
+            else
+            {
+                float t = Mathf.Clamp((d - 0.6f) / 0.38f, 0f, 1f);
+                c = new Color(0.26f, 0.2f, 0.13f).Lerp(new Color(0.1f, 0.08f, 0.06f), spatter * 0.6f);
+                a = Mathf.Clamp((1f - t) * (0.55f + 0.45f * spatter), 0f, 1f) * 0.9f;
+            }
+            alb.SetPixel(x, y, new Color(c, a));
+        }
+        var nor = Image.CreateEmpty(size, size, false, Image.Format.Rgba8);
+        for (int y = 1; y < size - 1; y++)
+        for (int x = 1; x < size - 1; x++)
+        {
+            float hx = hgt[y * size + x + 1] - hgt[y * size + x - 1];
+            float hy = hgt[(y + 1) * size + x] - hgt[(y - 1) * size + x];
+            var v = new Vector3(-hx * 6f, -hy * 6f, 1f).Normalized();
+            nor.SetPixel(x, y, new Color(v.X * 0.5f + 0.5f, v.Y * 0.5f + 0.5f, v.Z * 0.5f + 0.5f, 1f));
+        }
+        alb.GenerateMipmaps();
+        nor.GenerateMipmaps();
+        _craterAlb = ImageTexture.CreateFromImage(alb);
+        _craterNor = ImageTexture.CreateFromImage(nor);
     }
 
     private void RemoveOldestDecal()

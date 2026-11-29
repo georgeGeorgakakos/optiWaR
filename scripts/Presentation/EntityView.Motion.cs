@@ -19,6 +19,9 @@ public partial class EntityView
 
     // Ships.
     private CpuParticles3D _wake, _bowL, _bowR;
+    // Vehicles: dust (or snow powder) kicked up behind them, only on loose ground.
+    private bool _dustOn = true;
+    private float _dustCheck;
 
     // Aircraft.
     private float _takeoff = 1f;
@@ -145,6 +148,20 @@ public partial class EntityView
             _wasMoving = e.IsMoving;
             _rockVel += (-140f * _rock - 11f * _rockVel) * delta;
             _rock = Mathf.Clamp(_rock + _rockVel * delta, -0.12f, 0.12f);
+        }
+
+        // Vehicles: dust on sand, snow and dirt, not on paved streets or in water.
+        if (_dust != null)
+        {
+            _dustCheck -= delta;
+            if (_dustCheck <= 0f)
+            {
+                _dustCheck = 0.3f;
+                var ct = _terrain.CellAt(e.Pos);
+                bool dusty = ct is CellType.Beach or CellType.OilField || (ct == CellType.Grass && _terrain.ThemeIndex != 0);
+                bool light = ct == CellType.Grass && _terrain.ThemeIndex == 0;
+                _dustOn = dusty || light;
+            }
         }
 
         // Ships: wake while under way.
@@ -322,6 +339,31 @@ public partial class EntityView
             Gravity = Vector3.Zero,
             ScaleAmountCurve = Effects.Grow(0.5f, 2.6f),
             ColorRamp = Effects.Ramp((0f, new Color(1, 1, 1, 0f)), (0.1f, new Color(0.95f, 0.98f, 1f, 0.6f)), (1f, new Color(0.9f, 0.95f, 1f, 0f))),
+            Emitting = false,
+        };
+    }
+
+    /// <summary>A plume of dust behind a moving vehicle, drifting with the wind.</summary>
+    internal static CpuParticles3D DustTrail(float radius, ThemeLook look)
+    {
+        var colour = look.Dust;
+        return new CpuParticles3D
+        {
+            Name = "Dust",
+            Amount = 22,
+            Lifetime = 1.8f,
+            LocalCoords = false,
+            Mesh = new QuadMesh { Size = Vector2.One * radius * 0.9f },
+            MaterialOverride = Effects.SmokeMat,
+            EmissionShape = CpuParticles3D.EmissionShapeEnum.Sphere,
+            EmissionSphereRadius = radius * 0.35f,
+            Direction = Vector3.Up,
+            Spread = 50f,
+            InitialVelocityMin = 0.3f,
+            InitialVelocityMax = 0.9f,
+            Gravity = Effects.Wind * 0.6f + new Vector3(0, 0.15f, 0),
+            ScaleAmountCurve = Effects.Grow(0.6f, 2.8f),
+            ColorRamp = Effects.Ramp((0f, new Color(colour, 0f)), (0.15f, new Color(colour, 0.45f)), (1f, new Color(colour, 0f))),
             Emitting = false,
         };
     }

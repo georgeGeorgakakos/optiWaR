@@ -32,12 +32,33 @@ $sky = Join-Path $Root "assets\sky"
 New-Item -ItemType Directory -Force $tex, $sky | Out-Null
 
 Write-Host "`nGround textures (Poly Haven, CC0)" -ForegroundColor Cyan
-$layers = "leafy_grass", "forrest_ground_01", "coast_sand_01", "aerial_ground_rock", "concrete_rock_path", "burned_ground_01"
-foreach ($name in $layers) {
-    foreach ($map in "diff", "nor_gl") {
-        $file = "${name}_${map}_2k.jpg"
-        Get-File "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/$name/$file" (Join-Path $tex $file)
+# Every texture named in data\terrain_textures.json (base layers plus each map theme's set).
+$cfg = Get-Content (Join-Path $Root "data\terrain_textures.json") -Raw
+$layers = [regex]::Matches($cfg, '"name"\s*:\s*"([^"]+)"') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique
+Write-Host "  $($layers.Count) texture sets (about 8 MB each)"
+# Poly Haven names the colour map differently on some textures (_diff, _diffuse or _col),
+# so try each name in turn until one downloads.
+function Get-ColourMap($name) {
+    $names = "diff", "diffuse", "col", "color"
+    foreach ($map in $names) {
+        $dest = Join-Path $tex "${name}_${map}_2k.jpg"
+        if (Test-Path $dest) { Write-Host "  already there: $(Split-Path $dest -Leaf)"; return }
     }
+    foreach ($map in $names) {
+        $file = "${name}_${map}_2k.jpg"
+        try {
+            Invoke-WebRequest -Uri "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/$name/$file" -OutFile (Join-Path $tex $file) -UseBasicParsing
+            Write-Host "  downloaded:    $file" -ForegroundColor Green
+            return
+        } catch { }
+    }
+    Write-Host "  FAILED:        colour map for $name (tried _diff, _diffuse, _col, _color)" -ForegroundColor Red
+}
+
+foreach ($name in $layers) {
+    Get-ColourMap $name
+    $file = "${name}_nor_gl_2k.jpg"
+    Get-File "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/$name/$file" (Join-Path $tex $file)
 }
 
 Write-Host "`nSky (Poly Haven, CC0)" -ForegroundColor Cyan
@@ -62,10 +83,14 @@ foreach ($pattern in $packs.Keys) {
     $zip = $zips | Where-Object { $_.Name -like $pattern -and -not $used.ContainsKey($_.FullName) } |
         Sort-Object LastWriteTime -Descending | Select-Object -First 1
     $target = Join-Path $Root $packs[$pattern]
+    $installed = (Test-Path $target) -and (Get-ChildItem $target -Recurse -File -ErrorAction SilentlyContinue |
+        Where-Object { $_.Name -ne ".gdignore" } | Select-Object -First 1)
     if ($null -eq $zip) {
-        Write-Host "  not downloaded yet: $($packs[$pattern])" -ForegroundColor DarkGray
+        if ($installed) { Write-Host "  already there: $($packs[$pattern])" }
+        else { Write-Host "  not downloaded (optional): $($packs[$pattern])" -ForegroundColor DarkGray }
         continue
     }
+    if ($installed) { Write-Host "  already there: $($packs[$pattern])"; continue }
     $used[$zip.FullName] = $true
     New-Item -ItemType Directory -Force $target | Out-Null
     Expand-Archive -Path $zip.FullName -DestinationPath $target -Force

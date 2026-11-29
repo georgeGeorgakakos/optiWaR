@@ -56,6 +56,7 @@ public partial class Minimap : Control
         foreach (var e in _root.World.Entities)
         {
             if (!e.Alive) continue;
+            if (e.Def.Submarine && e.Team != Rts.Presentation.GameRoot.PlayerTeam && _root.World.Tick > e.RevealedUntil) continue; // submerged
             var c = Materials.TeamColor(e.Team);
             if (e.IsBuilding)
             {

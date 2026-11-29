@@ -1,35 +1,35 @@
 {
   "armorTable": {
-    "HeavyArmor": { "Cannon": 1.0, "Bullet": 0.15, "Rocket": 1.5 },
-    "LightArmor": { "Cannon": 1.0, "Bullet": 0.5,  "Rocket": 1.2 },
-    "Infantry":   { "Cannon": 0.6, "Bullet": 1.0,  "Rocket": 0.3 }
+	"HeavyArmor": { "Cannon": 1.0, "Bullet": 0.15, "Rocket": 1.5 },
+	"LightArmor": { "Cannon": 1.0, "Bullet": 0.5,  "Rocket": 1.2 },
+	"Infantry":   { "Cannon": 0.6, "Bullet": 1.0,  "Rocket": 0.3 }
   },
   "weapons": {
-    "TankCannon": { "range": 9.0, "damage": 40, "cooldown": 2.0,  "damageType": "Cannon", "aimToleranceDeg": 8 },
-    "ScoutMG":    { "range": 7.0, "damage": 8,  "cooldown": 0.25, "damageType": "Bullet", "aimToleranceDeg": 15 },
-    "Rifle":      { "range": 6.0, "damage": 6,  "cooldown": 0.5,  "damageType": "Bullet", "aimToleranceDeg": 20 },
-    "RocketTube": { "range": 8.0, "damage": 35, "cooldown": 2.5,  "damageType": "Rocket", "aimToleranceDeg": 10 }
+	"TankCannon": { "range": 9.0, "damage": 40, "cooldown": 2.0,  "damageType": "Cannon", "aimToleranceDeg": 8 },
+	"ScoutMG":    { "range": 7.0, "damage": 8,  "cooldown": 0.25, "damageType": "Bullet", "aimToleranceDeg": 15 },
+	"Rifle":      { "range": 6.0, "damage": 6,  "cooldown": 0.5,  "damageType": "Bullet", "aimToleranceDeg": 20 },
+	"RocketTube": { "range": 8.0, "damage": 35, "cooldown": 2.5,  "damageType": "Rocket", "aimToleranceDeg": 10 }
   },
   "units": [
-    {
-      "id": "vanguard_tank", "name": "Vanguard Tank", "category": "Vehicle", "armor": "HeavyArmor",
-      "maxHp": 400, "speed": 5.0, "turnRateDeg": 140, "turretTurnRateDeg": 200, "radius": 0.9,
-      "cost": 800, "weapon": "TankCannon"
-    },
-    {
-      "id": "raider_buggy", "name": "Raider Buggy", "category": "Vehicle", "armor": "LightArmor",
-      "maxHp": 160, "speed": 8.0, "turnRateDeg": 220, "turretTurnRateDeg": 360, "radius": 0.7,
-      "cost": 500, "weapon": "ScoutMG"
-    },
-    {
-      "id": "rifleman", "name": "Rifleman", "category": "Infantry", "armor": "Infantry",
-      "maxHp": 60, "speed": 2.6, "turnRateDeg": 720, "turretTurnRateDeg": 720, "radius": 0.35,
-      "cost": 150, "weapon": "Rifle"
-    },
-    {
-      "id": "rocket_trooper", "name": "Rocket Trooper", "category": "Infantry", "armor": "Infantry",
-      "maxHp": 60, "speed": 2.4, "turnRateDeg": 720, "turretTurnRateDeg": 720, "radius": 0.35,
-      "cost": 300, "weapon": "RocketTube"
-    }
+	{
+	  "id": "vanguard_tank", "name": "Vanguard Tank", "category": "Vehicle", "armor": "HeavyArmor",
+	  "maxHp": 400, "speed": 5.0, "turnRateDeg": 140, "turretTurnRateDeg": 200, "radius": 0.9,
+	  "cost": 800, "weapon": "TankCannon"
+	},
+	{
+	  "id": "raider_buggy", "name": "Raider Buggy", "category": "Vehicle", "armor": "LightArmor",
+	  "maxHp": 160, "speed": 8.0, "turnRateDeg": 220, "turretTurnRateDeg": 360, "radius": 0.7,
+	  "cost": 500, "weapon": "ScoutMG"
+	},
+	{
+	  "id": "rifleman", "name": "Rifleman", "category": "Infantry", "armor": "Infantry",
+	  "maxHp": 60, "speed": 2.6, "turnRateDeg": 720, "turretTurnRateDeg": 720, "radius": 0.35,
+	  "cost": 150, "weapon": "Rifle"
+	},
+	{
+	  "id": "rocket_trooper", "name": "Rocket Trooper", "category": "Infantry", "armor": "Infantry",
+	  "maxHp": 60, "speed": 2.4, "turnRateDeg": 720, "turretTurnRateDeg": 720, "radius": 0.35,
+	  "cost": 300, "weapon": "RocketTube"
+	}
   ]
 }

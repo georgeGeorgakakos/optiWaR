@@ -98,6 +98,7 @@ public sealed partial class World
                     _ => SimMath.Clamp((align - 0.5f) / 0.5f, 0f, 1f),        // vehicles pivot, then drive
                 };
                 float speed = u.Def.Speed * speedFactor * throttle;
+                if (u.Domain == Domain.Land && Data.Battlefield.Enabled) speed *= Terrain.SpeedAt(u.Pos, u.Def.Category == "Infantry");
                 u.Pos += Vec2.FromAngle(u.Heading) * (speed * Dt);
                 u.IsMoving = true;
             }

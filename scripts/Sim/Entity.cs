@@ -57,6 +57,10 @@ public sealed class Entity
     public bool Alive => Hp > 0f;
     public float HpFraction => Def.MaxHp > 0 ? Hp / Def.MaxHp : 0f;
     public int SpawnTick { get; internal set; }
+    /// <summary>Submarines: visible to the enemy until this tick (set when they fire).</summary>
+    public int RevealedUntil { get; internal set; } = -1;
+    /// <summary>Shots fired in the current burst (weapons that overheat).</summary>
+    public int BurstShots { get; internal set; }
 
     // ---- Orders (units)
     public OrderType Order { get; internal set; } = OrderType.Idle;

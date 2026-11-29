@@ -26,7 +26,7 @@ public sealed class BaseAi
         // Roles a faction doesn't have (artillery, helicopter, assault_tank) are skipped.
         ["Vehicle"] = new[] { "light_tank", "heavy_tank", "artillery", "heavy_tank", "aa", "assault_tank", "light_tank", "heavy_tank" },
         ["Aircraft"] = new[] { "fighter", "helicopter", "bomber", "fighter" },
-        ["Ship"] = new[] { "patrol", "destroyer", "destroyer" },
+        ["Ship"] = new[] { "patrol", "destroyer", "submarine", "destroyer" },
     };
 
     private int _wave;

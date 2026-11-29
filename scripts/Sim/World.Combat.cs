@@ -39,9 +39,9 @@ public sealed partial class World
                     _ => 0f,
                 };
             var current = Get(e.TargetId);
-            bool valid = current != null && current.Team != e.Team && w.CanHit(current) && EdgeDistance(e, current) <= search * 1.1f;
+            bool valid = current != null && current.Team != e.Team && CanEngage(e, w, current) && EdgeDistance(e, current) <= search * 1.1f;
             // Retaliation: keep answering whoever shot us recently, even from beyond our usual search.
-            if (!valid && current != null && current.Id == e.LastAttackerId && current.Team != e.Team && w.CanHit(current)
+            if (!valid && current != null && current.Id == e.LastAttackerId && current.Team != e.Team && CanEngage(e, w, current)
                 && Tick - e.LastHitTick < 8 * TicksPerSecond && e.Order == OrderType.Idle && e.Stance is Stance.Guard or Stance.Aggressive)
                 valid = true;
             bool rescan = (Tick + e.Id) % 10 == 0;
@@ -58,7 +58,7 @@ public sealed partial class World
         float bestScore = float.MaxValue;
         foreach (var o in _scratch)
         {
-            if (o.Team == e.Team || !w.CanHit(o)) continue;
+            if (o.Team == e.Team || !CanEngage(e, w, o)) continue;
             float d = EdgeDistance(e, o);
             if (d > search) continue;
             // Prefer things that shoot back over buildings and harvesters.
@@ -121,6 +121,7 @@ public sealed partial class World
             if (t == null || e.Cooldown > 0f) continue;
             if (e.Def.Category == "Infantry" && e.IsMoving) continue;
             if (EdgeDistance(e, t) > RangeOf(e, w)) continue;
+            if (!CanEngage(e, w, t)) continue; // the submarine dived again
             if (MathF.Abs(SimMath.AngleDiff(e.TurretHeading, aim)) > w.AimTolerance) continue;
             Fire(e, t, w);
         }
@@ -131,6 +132,14 @@ public sealed partial class World
         _events.Add(new SimEvent(SimEventType.Shot, shooter.Team, shooter.Id, target.Id, shooter.Pos, target.Pos, w.Visual));
         Damage(shooter, target, w, w.Damage);
         shooter.Cooldown = ReloadTime(shooter, w);
+        // Guns that overheat fire a burst, then pause.
+        if (w.Burst > 0 && ++shooter.BurstShots >= w.Burst)
+        {
+            shooter.BurstShots = 0;
+            shooter.Cooldown = MathF.Max(shooter.Cooldown, w.BurstRest);
+        }
+        // A submarine gives itself away when it fires.
+        if (shooter.Def.Submarine) shooter.RevealedUntil = Tick + (int)(Data.Battlefield.SubmarineRevealSeconds * TicksPerSecond);
         if (w.Splash > 0f)
         {
             _hash.Query(target.Pos, w.Splash + _maxRadius, _scratch);
@@ -166,6 +175,23 @@ public sealed partial class World
         }
     }
 
+    /// <summary>Firing down from high ground hits harder; infantry in cover shrug off small arms.</summary>
+    private float GroundMultiplier(Entity shooter, Entity target, WeaponDef w)
+    {
+        var b = Data.Battlefield;
+        if (!b.Enabled) return 1f;
+        float m = 1f;
+        if (shooter.Domain == Domain.Land && target.Domain == Domain.Land)
+        {
+            float diff = Terrain.HeightAt(shooter.Pos) - Terrain.HeightAt(target.Pos);
+            if (diff > b.HeightDifference) m *= b.DownhillDamage;
+            else if (diff < -b.HeightDifference) m *= b.UphillDamage;
+        }
+        if (target.Def.Category == "Infantry" && !target.InGarrison && w.DamageType is "Bullet" or "Flak" or "Rocket" && Terrain.CoverAt(target.Pos))
+            m *= b.CoverDamage;
+        return m;
+    }
+
     private static float EdgeDistanceTo(Vec2 p, Entity b)
     {
         float dx = MathF.Max(0, MathF.Max(b.CellX - p.X, p.X - (b.CellX + b.Def.FootW)));
@@ -180,7 +206,7 @@ public sealed partial class World
         float rankMul = vet.Enabled ? vet.At(vet.Damage, shooter.Rank) * vet.At(vet.DamageTaken, target.Rank) : 1f;
         // Inside a building, infantry are as hard to hurt as the building itself.
         string armor = target.InGarrison ? Data.Garrison.Armor : target.Def.Armor;
-        target.Hp -= amount * rankMul * Data.Multiplier(armor, w.DamageType) * FacingMultiplier(shooter, target);
+        target.Hp -= amount * rankMul * Data.Multiplier(armor, w.DamageType) * FacingMultiplier(shooter, target) * GroundMultiplier(shooter, target, w);
         if (target.Team != shooter.Team)
         {
             target.LastHitTick = Tick;
@@ -197,7 +223,7 @@ public sealed partial class World
             {
                 target.LastAttackerId = shooter.Id;
                 var tw = target.Def.WeaponDef;
-                if (target.Order == OrderType.Idle && target.TargetId < 0 && tw != null && tw.CanHit(shooter)
+                if (target.Order == OrderType.Idle && target.TargetId < 0 && tw != null && CanEngage(target, tw, shooter)
                     && target.Stance is Stance.Guard or Stance.Aggressive && !target.Def.IsHarvester)
                     target.TargetId = shooter.Id;
             }

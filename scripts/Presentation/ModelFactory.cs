@@ -90,6 +90,7 @@ public static class ModelFactory
         {
             case "tank_light": Tank(m, p, false); break;
             case "technical": Technical(m, p, def.Weapon == "BuggyRockets"); break;
+            case "submarine": Submarine(m, p); break;
             case "tank_heavy": Tank(m, p, true); break;
             case "aa_vehicle": AntiAir(m, p); break;
             case "harvester": Harvester(m, p); break;
@@ -117,7 +118,7 @@ public static class ModelFactory
             float reference = def.Model switch
             {
                 "infantry" or "infantry_at" => 0.35f,
-                "boat_patrol" or "boat_destroyer" => 1.5f,
+                "boat_patrol" or "boat_destroyer" or "submarine" => 1.5f,
                 "jet_bomber" => 1.3f,
                 _ => 1f,
             };
@@ -389,6 +390,39 @@ public static class ModelFactory
     }
 
     // =================================================================== ships
+
+    /// <summary>A submarine: long rounded hull lying low in the water, conning tower, diving planes, prop.</summary>
+    private static void Submarine(Model m, Palette p)
+    {
+        var r = m.Root;
+        var hullMat = p.Sleek ? p.Body2 : p.Dark;
+        Cyl(r, 0.42f, 0.42f, 3.0f, hullMat, new Vector3(-0.1f, 0.1f, 0), new Vector3(0, 0, 90), 16);
+        var bow = new MeshInstance3D { Mesh = new SphereMesh { Radius = 0.42f, Height = 0.84f, RadialSegments = 16, Rings = 8 }, MaterialOverride = hullMat };
+        bow.Position = new Vector3(1.4f, 0.1f, 0);
+        bow.Scale = new Vector3(1.6f, 1f, 1f);
+        r.AddChild(bow);
+        Cyl(r, 0.42f, 0.08f, 1.1f, hullMat, new Vector3(-2.15f, 0.1f, 0), new Vector3(0, 0, 90), 16); // tapered stern
+        Box(r, new Vector3(2.2f, 0.06f, 0.36f), p.Body, new Vector3(0.1f, 0.5f, 0));                         // deck casing
+        Box(r, new Vector3(0.75f, 0.62f, 0.3f), p.Body, new Vector3(0.35f, 0.82f, 0));                         // sail
+        Box(r, new Vector3(0.6f, 0.05f, 0.9f), p.Body, new Vector3(0.45f, 0.95f, 0));                          // sail planes
+        Box(r, new Vector3(0.77f, 0.08f, 0.32f), p.Team, new Vector3(0.35f, 1.12f, 0));
+        Cyl(r, 0.025f, 0.025f, 0.5f, p.Metal, new Vector3(0.5f, 1.4f, 0), null, 6);                         // periscope
+        Cyl(r, 0.02f, 0.02f, 0.35f, p.Metal, new Vector3(0.25f, 1.32f, 0), null, 6);
+        foreach (float s in new[] { -1f, 1f })
+            Box(r, new Vector3(0.35f, 0.04f, 0.5f), p.Body, new Vector3(-2.2f, 0.1f, s * 0.35f));                // stern planes
+        Box(r, new Vector3(0.35f, 0.7f, 0.04f), p.Body, new Vector3(-2.25f, 0.1f, 0));                         // rudder
+        var prop = Pivot(r, new Vector3(-2.65f, 0.1f, 0));
+        foreach (float a in new[] { 0f, 72f, 144f, 216f, 288f })
+        {
+            var blade = Pivot(prop, Vector3.Zero);
+            blade.RotationDegrees = new Vector3(a, 0, 0);
+            Box(blade, new Vector3(0.04f, 0.3f, 0.08f), p.Metal, new Vector3(0, 0.15f, 0));
+        }
+        m.Spinners.Add((prop, Vector3.Right, 9f));
+        m.Turret = null;
+        m.MuzzleHeight = 0.2f;
+        m.BarHeight = 1.9f;
+    }
 
     private static void Ship(Model m, Palette p, bool large)
     {

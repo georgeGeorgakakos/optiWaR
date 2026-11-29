@@ -1,0 +1,158 @@
+{
+  "name": "Steppe Crossroads",
+  "description": "Endless flat steppe where four farming towns meet at a crossroads. Little cover, many oil fields, a shallow stream: whoever holds the towns holds the map.",
+  "width": 160,
+  "height": 112,
+  "seed": 1709,
+  "mirror": true,
+  "theme": "steppe",
+  "coast": {
+    "baseY": 400,
+    "amplitude": 0,
+    "frequency": 0.05
+  },
+  "hills": {
+    "amplitude": 1.0,
+    "frequency": 0.03
+  },
+  "bases": [
+    {
+      "team": 1,
+      "x": 22,
+      "y": 56
+    },
+    {
+      "team": 2,
+      "x": 138,
+      "y": 56
+    }
+  ],
+  "rivers": [
+    {
+      "points": [
+        {
+          "x": 30,
+          "y": -6
+        },
+        {
+          "x": 44,
+          "y": 40
+        },
+        {
+          "x": 40,
+          "y": 80
+        },
+        {
+          "x": 50,
+          "y": 118
+        }
+      ],
+      "width": 5,
+      "meander": 2,
+      "navigable": false
+    }
+  ],
+  "bridges": [
+    {
+      "x1": 36,
+      "y1": 30,
+      "x2": 52,
+      "y2": 30,
+      "width": 4,
+      "kind": "bridge"
+    },
+    {
+      "x1": 34,
+      "y1": 70,
+      "x2": 50,
+      "y2": 70,
+      "width": 4,
+      "kind": "ford"
+    }
+  ],
+  "forests": [
+    {
+      "x": 14,
+      "y": 20,
+      "r": 3
+    },
+    {
+      "x": 62,
+      "y": 96,
+      "r": 3
+    }
+  ],
+  "town": {
+    "x": 64,
+    "y": 46,
+    "w": 16,
+    "h": 25
+  },
+  "towns": [
+    {
+      "x": 56,
+      "y": 8,
+      "w": 16,
+      "h": 16
+    },
+    {
+      "x": 56,
+      "y": 94,
+      "w": 16,
+      "h": 16
+    },
+    {
+      "x": 10,
+      "y": 94,
+      "w": 16,
+      "h": 16
+    }
+  ],
+  "oilWells": [
+    {
+      "x": 33,
+      "y": 46
+    },
+    {
+      "x": 32,
+      "y": 68
+    },
+    {
+      "x": 12,
+      "y": 62
+    },
+    {
+      "x": 52,
+      "y": 40
+    },
+    {
+      "x": 52,
+      "y": 76
+    },
+    {
+      "x": 70,
+      "y": 28
+    }
+  ],
+  "oilFields": [
+    {
+      "x": 38,
+      "y": 56,
+      "r": 3
+    },
+    {
+      "x": 70,
+      "y": 84,
+      "r": 4,
+      "amount": 24000
+    },
+    {
+      "x": 24,
+      "y": 30,
+      "r": 3,
+      "amount": 12000
+    }
+  ],
+  "naval": false,
+  "battleDamage": 0.65
+}

@@ -1,0 +1,177 @@
+{
+  "name": "Aegean Isles",
+  "description": "Whitewashed villages on two sun-baked islands, a strait of deep blue sea between them and a causeway bridge in the middle. Olive groves on the hills; fleets decide the war.",
+  "width": 160,
+  "height": 112,
+  "seed": 1821,
+  "mirror": true,
+  "theme": "mediterranean",
+  "coast": {
+    "baseY": 400,
+    "amplitude": 0,
+    "frequency": 0.05
+  },
+  "hills": {
+    "amplitude": 2.4,
+    "frequency": 0.05
+  },
+  "bases": [
+    {
+      "team": 1,
+      "x": 27,
+      "y": 56
+    },
+    {
+      "team": 2,
+      "x": 133,
+      "y": 56
+    }
+  ],
+  "lakes": [
+    {
+      "x": 80,
+      "y": 30,
+      "rx": 16,
+      "ry": 22,
+      "rotation": 0,
+      "wobble": 0.25
+    },
+    {
+      "x": 80,
+      "y": 88,
+      "rx": 16,
+      "ry": 20,
+      "rotation": 0,
+      "wobble": 0.25
+    },
+    {
+      "x": 46,
+      "y": 100,
+      "rx": 14,
+      "ry": 8,
+      "rotation": 10,
+      "wobble": 0.3
+    },
+    {
+      "x": 80,
+      "y": 58,
+      "rx": 15,
+      "ry": 13,
+      "rotation": 0,
+      "wobble": 0.2
+    }
+  ],
+  "rivers": [
+    {
+      "points": [
+        {
+          "x": 80,
+          "y": 40
+        },
+        {
+          "x": 80,
+          "y": 76
+        }
+      ],
+      "width": 12,
+      "meander": 2
+    }
+  ],
+  "mountains": [
+    {
+      "x": 44,
+      "y": 20,
+      "r": 10,
+      "height": 6,
+      "core": 0.4
+    }
+  ],
+  "bridges": [
+    {
+      "x1": 64,
+      "y1": 58,
+      "x2": 96,
+      "y2": 58,
+      "width": 4,
+      "kind": "bridge"
+    }
+  ],
+  "forests": [
+    {
+      "x": 30,
+      "y": 30,
+      "r": 4
+    },
+    {
+      "x": 52,
+      "y": 44,
+      "r": 3
+    },
+    {
+      "x": 12,
+      "y": 86,
+      "r": 4
+    },
+    {
+      "x": 56,
+      "y": 80,
+      "r": 3
+    }
+  ],
+  "town": {
+    "x": 40,
+    "y": 60,
+    "w": 16,
+    "h": 16
+  },
+  "towns": [
+    {
+      "x": 10,
+      "y": 8,
+      "w": 16,
+      "h": 16
+    },
+    {
+      "x": 24,
+      "y": 88,
+      "w": 16,
+      "h": 16
+    }
+  ],
+  "oilWells": [
+    {
+      "x": 37,
+      "y": 46
+    },
+    {
+      "x": 36,
+      "y": 68
+    },
+    {
+      "x": 16,
+      "y": 62
+    },
+    {
+      "x": 60,
+      "y": 24
+    },
+    {
+      "x": 58,
+      "y": 74
+    }
+  ],
+  "oilFields": [
+    {
+      "x": 42,
+      "y": 56,
+      "r": 3
+    },
+    {
+      "x": 66,
+      "y": 58,
+      "r": 3,
+      "amount": 20000
+    }
+  ],
+  "battleDamage": 0.35
+}

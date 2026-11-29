@@ -186,7 +186,7 @@ public static class Atmosphere
             Spread = 18f,
             InitialVelocityMin = 2.2f,
             InitialVelocityMax = 3.4f,
-            Gravity = new Vector3(0.4f, -0.6f, 0f),
+            Gravity = Effects.Wind * 0.6f + new Vector3(0f, -0.6f, 0f),
             TurbulenceEnabled = true,
             TurbulenceNoiseStrength = 1.6f,
             TurbulenceNoiseScale = 6f,
